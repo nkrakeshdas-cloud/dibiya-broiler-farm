@@ -1,1 +1,177 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dibiya Broiler Farm</title>
+<style>
+body{font-family:Arial;background:#f2f5f3;margin:0;padding:15px}
+header{background:#176b42;color:white;padding:18px;border-radius:12px;text-align:center}
+.card{background:white;padding:15px;margin:12px 0;border-radius:10px;box-shadow:0 2px 6px #ddd}
+input,select,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#176b42;color:white;border:0;font-weight:bold}
+.danger{background:#c62828}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.summary div{background:#e1f2e7;padding:15px;border-radius:8px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+</style>
+</head>
+<body>
+<header>
+<h2>Dibiya Broiler Farm</h2>
+<p>Stock & Ledger Management</p>
+</header>
+
+<div class="summary">
+<div>Inward Stock<br><b id="inTotal">0</b></div>
+<div>Outward Stock<br><b id="outTotal">0</b></div>
+<div>Balance Stock<br><b id="balance">0</b></div>
+<div>Total Amount<br><b id="amount">₹0</b></div>
+</div>
+
+<div class="card">
+<h3>Stock Entry</h3>
+<select id="type">
+<option value="Inward">Inward Stock</option>
+<option value="Outward">Outward Stock</option>
+</select>
+<input id="item" placeholder="Item Name (Chick, Feed etc.)">
+<input id="qty" type="number" placeholder="Quantity">
+<select id="unit">
+<option>Kg</option>
+<option>Piece</option>
+<option>Bag</option>
+<option>Packet</option>
+</select>
+<input id="price" type="number" placeholder="Amount ₹">
+<input id="date" type="date">
+<input id="details" placeholder="Details">
+<button onclick="saveEntry()">Save Entry</button>
+</div>
+
+<div class="card">
+<h3>Stock Ledger</h3>
+<button onclick="exportCSV()">Download Excel CSV</button>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Item</th><th>Type</th><th>Qty</th><th>Amount</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="ledger"></tbody>
+</table>
+</div>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem("dibiyaData")||"[]");
+let editId=null;
+
+document.getElementById("date").valueAsDate=new Date();
+
+function saveEntry(){
+let item=document.getElementById("item").value.trim();
+let qty=Number(document.getElementById("qty").value);
+let price=Number(document.getElementById("price").value);
+
+if(!item||qty<=0){
+alert("Enter item name and quantity");
+return;
+}
+
+let entry={
+id:editId||Date.now(),
+type:document.getElementById("type").value,
+item:item,
+qty:qty,
+unit:document.getElementById("unit").value,
+price:price,
+date:document.getElementById("date").value,
+details:document.getElementById("details").value
+};
+
+if(editId){
+data=data.map(x=>x.id===editId?entry:x);
+editId=null;
+}else{
+data.push(entry);
+}
+
+localStorage.setItem("dibiyaData",JSON.stringify(data));
+document.getElementById("item").value="";
+document.getElementById("qty").value="";
+document.getElementById("price").value="";
+document.getElementById("details").value="";
+showData();
+}
+
+function showData(){
+let inward=0,outward=0,amount=0;
+let html="";
+
+data.forEach(x=>{
+if(x.type==="Inward") inward+=x.qty;
+else outward+=x.qty;
+amount+=x.price;
+
+html+=`<tr>
+<td>${x.date||""}</td>
+<td>${x.item}</td>
+<td>${x.type}</td>
+<td>${x.qty} ${x.unit}</td>
+<td>₹${x.price}</td>
+<td>
+<button onclick="editEntry(${x.id})">Edit</button>
+<button class="danger" onclick="deleteEntry(${x.id})">Delete</button>
+</td>
+</tr>`;
+});
+
+document.getElementById("inTotal").innerText=inward;
+document.getElementById("outTotal").innerText=outward;
+document.getElementById("balance").innerText=inward-outward;
+document.getElementById("amount").innerText="₹"+amount;
+document.getElementById("ledger").innerHTML=html;
+}
+
+function editEntry(id){
+let x=data.find(a=>a.id===id);
+if(!x)return;
+editId=id;
+document.getElementById("type").value=x.type;
+document.getElementById("item").value=x.item;
+document.getElementById("qty").value=x.qty;
+document.getElementById("unit").value=x.unit;
+document.getElementById("price").value=x.price;
+document.getElementById("date").value=x.date;
+document.getElementById("details").value=x.details;
+window.scrollTo(0,0);
+}
+
+function deleteEntry(id){
+if(confirm("Delete this entry?")){
+data=data.filter(x=>x.id!==id);
+localStorage.setItem("dibiyaData",JSON.stringify(data));
+showData();
+}
+}
+
+function exportCSV(){
+let rows=[["Date","Item","Type","Quantity","Unit","Amount","Details"]];
+data.forEach(x=>rows.push([x.date,x.item,x.type,x.qty,x.unit,x.price,x.details]));
+let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+let blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="Dibiya-Farm-Ledger.csv";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+showData();
+</script>
+</body>
+</html>
