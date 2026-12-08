@@ -8,37 +8,32 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#edf3eb;color:#203027}
-header{
-background:linear-gradient(#123d25bb,#123d25bb),url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1400');
-background-size:cover;background-position:center;
-color:white;text-align:center;padding:35px 12px
-}
-header h1{font-size:27px;margin:5px}
-header p{margin:8px}
+header{background:linear-gradient(#123d25bb,#123d25bb),url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1400');background-size:cover;background-position:center;color:white;text-align:center;padding:30px 12px}
+header h1{font-size:25px}
 .contact{background:white;color:#174b2c;padding:12px;border-radius:12px;font-weight:bold}
 .contact a{color:#174b2c;text-decoration:none;margin:5px}
 main{max-width:700px;margin:auto;padding:14px}
 .card{background:white;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
 h2{color:#21683b;font-size:20px}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.menu button{padding:23px 8px;font-size:16px;min-height:100px}
-button{border:0;border-radius:12px;background:#267744;color:white;font-weight:bold;padding:13px;font-size:15px}
-.back{background:#59685d;margin-bottom:12px}
-input,select{width:100%;padding:13px;border:1px solid #ccd6cc;border-radius:9px;margin:7px 0 14px;font-size:16px}
+button{border:0;border-radius:10px;background:#267744;color:white;font-weight:bold;padding:13px;font-size:15px;margin:4px}
+input{width:100%;padding:13px;border:1px solid #ccd6cc;border-radius:9px;margin:7px 0 14px;font-size:16px}
 label{font-weight:bold}
 .hidden{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{width:100%;min-height:85px}
 .stat{background:#e6f3e8;padding:15px;border-radius:10px;text-align:center}
 .stat strong{display:block;font-size:24px;color:#176638}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
-.tablewrap{overflow-x:auto}
-.danger{background:#b83232;padding:7px}
+.danger{background:#b83232}
+.back{background:#59685d}
 .small{font-size:13px;color:#637067}
 footer{text-align:center;padding:20px;color:#657568}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🐔 DIBIYA BROILER FARM</h1>
 <p>Stock & Ledger Management</p>
@@ -50,9 +45,21 @@ Dibiya Enterprises<br>
 </header>
 
 <main>
-<section id="home">
+
+<section id="login" class="card">
+<h2>🔐 Farm Login</h2>
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Enter email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password">
+<button style="width:100%" onclick="login()">LOGIN</button>
+<p id="loginMessage" class="small"></p>
+</section>
+
+<section id="home" class="hidden">
 <div class="card">
 <h2>Farm Dashboard</h2>
+<p id="welcome"></p>
 <div class="grid">
 <div class="stat">Current Stock<strong id="balance">0</strong></div>
 <div class="stat">Total Entries<strong id="entries">0</strong></div>
@@ -61,12 +68,12 @@ Dibiya Enterprises<br>
 
 <div class="card">
 <h2>Farm Menu</h2>
-<div class="menu">
+<div class="menu grid">
 <button onclick="showPage('inward')">📥<br>Inward Stock</button>
 <button onclick="showPage('outward')">📤<br>Outward Stock</button>
 <button onclick="showPage('ledger')">📒<br>Ledger</button>
 <button onclick="showPage('reports')">📊<br>Reports</button>
-<button onclick="showPage('staff')">👥<br>Staff Login</button>
+<button id="adminMenu" class="hidden" onclick="showPage('staff')">👥<br>Staff Management</button>
 <button onclick="logout()">🚪<br>Logout</button>
 </div>
 </div>
@@ -77,8 +84,8 @@ Dibiya Enterprises<br>
 <h2>📥 Inward Stock</h2>
 <label>Date</label><input type="date" id="indate">
 <label>Item / Description</label><input id="indesc" placeholder="Chicks / Feed">
-<label>Quantity</label><input type="number" id="inqty" placeholder="Enter quantity">
-<label>Rate (₹)</label><input type="number" id="inrate" placeholder="Enter rate">
+<label>Quantity</label><input type="number" id="inqty">
+<label>Rate (₹)</label><input type="number" id="inrate">
 <button onclick="addEntry('in')">Save Inward Stock</button>
 </section>
 
@@ -87,8 +94,8 @@ Dibiya Enterprises<br>
 <h2>📤 Outward Stock</h2>
 <label>Date</label><input type="date" id="outdate">
 <label>Item / Description</label><input id="outdesc" placeholder="Sales / Feed Used">
-<label>Quantity</label><input type="number" id="outqty" placeholder="Enter quantity">
-<label>Rate (₹)</label><input type="number" id="outrate" placeholder="Enter rate">
+<label>Quantity</label><input type="number" id="outqty">
+<label>Rate (₹)</label><input type="number" id="outrate">
 <button onclick="addEntry('out')">Save Outward Stock</button>
 </section>
 
@@ -117,87 +124,159 @@ Dibiya Enterprises<br>
 
 <section id="staff" class="hidden card">
 <button class="back" onclick="showPage('home')">← Back</button>
-<h2>👥 Staff Login</h2>
-<p class="small">Staff Login-ৰ বাবে Firebase Authentication আৰু Role Permission সংযোগ কৰিব লাগিব।</p>
-<p>এই সংস্কৰণত Staff Login এতিয়াও সক্ৰিয় কৰা হোৱা নাই।</p>
+<h2>👥 Staff Management</h2>
+<p>Staff account যোগ কৰিবলৈ Firebase Authentication-ত Email আৰু Password-ৰে User বনাব। তাৰ পিছত User Collection-ত UID-ৰ Document বনাই role = staff দিব।</p>
 </section>
+
 </main>
 
 <footer>Dibiya Broiler Farm<br>Healthy Birds · Healthy Business</footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
 <script>
-let data=JSON.parse(localStorage.getItem('dibiyaData')||'[]');
+firebase.initializeApp({
+apiKey:"AIzaSyBJTv_O67FEJRHQgefoLR1K19h1gvvniu8",
+authDomain:"dd-enterprises-52641.firebaseapp.com",
+projectId:"dd-enterprises-52641",
+storageBucket:"dd-enterprises-52641.firebasestorage.app",
+messagingSenderId:"613458448820",
+appId:"1:613458448820:web:4255833ae1d965c8a4a2e1"
+});
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+let currentRole="";
+let data=[];
+let unsubscribe=null;
 
 function showPage(page){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(page).classList.remove('hidden');
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
 render();
 window.scrollTo(0,0);
 }
 
-function addEntry(type){
-let prefix=type==='in'?'in':'out';
-let date=document.getElementById(prefix+'date').value;
-let desc=document.getElementById(prefix+'desc').value.trim();
-let qty=Number(document.getElementById(prefix+'qty').value);
-let rate=Number(document.getElementById(prefix+'rate').value);
-if(!date||!desc||qty<=0||rate<0||!Number.isFinite(qty)){
-alert('Please fill all details correctly');return;
+async function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("loginMessage");
+if(!email||!password){msg.textContent="Email আৰু Password দিয়ক";return;}
+msg.textContent="Logging in...";
+try{
+await auth.signInWithEmailAndPassword(email,password);
+}catch(e){
+msg.textContent="Login Error: "+e.message;
 }
-let balance=data.reduce((s,x)=>s+(x.type==='in'?x.qty:-x.qty),0);
-if(type==='out'&&qty>balance){
-alert('Insufficient stock. Current stock: '+balance);return;
-}
-data.push({type,date,desc,qty,rate});
-localStorage.setItem('dibiyaData',JSON.stringify(data));
-document.getElementById(prefix+'desc').value='';
-document.getElementById(prefix+'qty').value='';
-document.getElementById(prefix+'rate').value='';
-alert('Entry saved successfully');
-render();
-showPage('home');
 }
 
-function deleteEntry(i){
-if(confirm('Delete this entry?')){
-data.splice(i,1);
-localStorage.setItem('dibiyaData',JSON.stringify(data));
-render();
+auth.onAuthStateChanged(async user=>{
+if(unsubscribe){unsubscribe();unsubscribe=null;}
+if(!user){
+currentRole="";
+showPage("login");
+return;
 }
+try{
+const doc=await db.collection("User").doc(user.uid).get();
+if(!doc.exists){
+await auth.signOut();
+alert("আপোনাৰ Role পোৱা নগ'ল। Admin-ৰ সৈতে যোগাযোগ কৰক।");
+return;
+}
+currentRole=doc.data().role;
+if(currentRole!=="admin"&&currentRole!=="staff"){
+await auth.signOut();
+alert("Invalid user role");
+return;
+}
+document.getElementById("welcome").textContent=
+(currentRole==="admin"?"ADMIN LOGIN":"STAFF LOGIN")+" — "+user.email;
+document.getElementById("adminMenu").classList.toggle("hidden",currentRole!=="admin");
+showPage("home");
+unsubscribe=db.collection("farmEntries").orderBy("createdAt","desc")
+.onSnapshot(snap=>{
+data=snap.docs.map(d=>({id:d.id,...d.data()}));
+render();
+},err=>alert("Data Error: "+err.message));
+}catch(e){
+alert("Account Error: "+e.message);
+await auth.signOut();
+}
+});
+
+async function addEntry(type){
+const p=type==="in"?"in":"out";
+const date=document.getElementById(p+"date").value;
+const desc=document.getElementById(p+"desc").value.trim();
+const qty=Number(document.getElementById(p+"qty").value);
+const rate=Number(document.getElementById(p+"rate").value);
+if(!date||!desc||qty<=0||rate<0){
+alert("সকলো তথ্য সঠিককৈ পূৰণ কৰক");return;
+}
+const balance=data.reduce((s,x)=>s+(x.type==="in"?x.qty:-x.qty),0);
+if(type==="out"&&qty>balance){
+alert("Insufficient stock. Current stock: "+balance);return;
+}
+try{
+await db.collection("farmEntries").add({
+type,date,desc,qty,rate,
+createdBy:auth.currentUser.uid,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+document.getElementById(p+"desc").value="";
+document.getElementById(p+"qty").value="";
+document.getElementById(p+"rate").value="";
+alert("Entry saved successfully");
+showPage("home");
+}catch(e){alert("Save Error: "+e.message);}
+}
+
+async function deleteEntry(id){
+if(currentRole!=="admin"){alert("Admin permission required");return;}
+if(!confirm("Delete this entry?"))return;
+try{await db.collection("farmEntries").doc(id).delete();}
+catch(e){alert("Delete Error: "+e.message);}
 }
 
 function render(){
-let tin=data.filter(x=>x.type==='in').reduce((s,x)=>s+x.qty,0);
-let tout=data.filter(x=>x.type==='out').reduce((s,x)=>s+x.qty,0);
-let bal=tin-tout;
-document.getElementById('balance').textContent=bal;
-document.getElementById('entries').textContent=data.length;
-document.getElementById('reportIn').textContent=tin;
-document.getElementById('reportOut').textContent=tout;
-document.getElementById('reportBal').textContent=bal;
-document.getElementById('reportEntries').textContent=data.length;
-document.getElementById('ledgerRows').innerHTML=data.map((x,i)=>
-`<tr><td>${x.date}</td><td>${x.type==='in'?'In':'Out'}</td><td>${escapeText(x.desc)}</td><td>${x.qty}</td><td>₹${(x.qty*x.rate).toFixed(2)}</td><td><button class="danger" onclick="deleteEntry(${i})">Delete</button></td></tr>`
-).join('');
+if(!document.getElementById("balance"))return;
+let tin=data.filter(x=>x.type==="in").reduce((s,x)=>s+x.qty,0);
+let tout=data.filter(x=>x.type==="out").reduce((s,x)=>s+x.qty,0);
+document.getElementById("balance").textContent=tin-tout;
+document.getElementById("entries").textContent=data.length;
+document.getElementById("reportIn").textContent=tin;
+document.getElementById("reportOut").textContent=tout;
+document.getElementById("reportBal").textContent=tin-tout;
+document.getElementById("reportEntries").textContent=data.length;
+document.getElementById("ledgerRows").innerHTML=data.map(x=>
+`<tr><td>${escapeText(x.date)}</td><td>${x.type==="in"?"In":"Out"}</td><td>${escapeText(x.desc)}</td><td>${x.qty}</td><td>₹${(x.qty*x.rate).toFixed(2)}</td><td>${currentRole==="admin"?`<button class="danger" onclick="deleteEntry('${x.id}')">Delete</button>`:"Staff"}</td></tr>`
+).join("");
 }
+
 function escapeText(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
 function exportCSV(){
-let rows=[['Date','Type','Item','Quantity','Rate','Amount'],
+let rows=[["Date","Type","Item","Quantity","Rate","Amount"],
 ...data.map(x=>[x.date,x.type,x.desc,x.qty,x.rate,x.qty*x.rate])];
-let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-let a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
-a.download='Dibiya-Farm-Ledger.csv';a.click();
+let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+let a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+a.download="Dibiya-Farm-Ledger.csv";
+a.click();
 }
-function logout(){
-if(confirm('Logout from this page?'))showPage('home');
+
+async function logout(){
+if(confirm("Logout কৰিব বিচাৰেনে?"))await auth.signOut();
 }
+
 let today=new Date().toISOString().slice(0,10);
-document.getElementById('indate').value=today;
-document.getElementById('outdate').value=today;
-render();
+document.getElementById("indate").value=today;
+document.getElementById("outdate").value=today;
 </script>
 </body>
 </html>
