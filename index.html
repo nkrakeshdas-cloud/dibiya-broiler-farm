@@ -103,7 +103,7 @@ button{cursor:pointer}
 .stock-icon{font-size:27px}
 .stock-card b{display:block;font-size:13px}
 .stock-card strong{display:block;color:#00812c;font-size:14px}
-.stock-card small{font-size:10px;color:#334}
+.stock-card small{font-size:10px;color:#334;display:block}
 .bottom-nav{
  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
  margin:12px 0;position:sticky;bottom:5px
@@ -130,6 +130,7 @@ th,td{padding:9px 5px;border:1px solid #ccd5e4;text-align:center}
 th{background:#073b91;color:white}
 .table-wrap{overflow-x:auto}
 .notice{padding:10px;border-radius:12px;background:#fff4d9;margin:10px 0}
+.message{font-weight:bold;margin-top:10px}
 @media(max-width:520px){
  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
  .stat{padding:9px 2px}
@@ -163,7 +164,7 @@ th{background:#073b91;color:white}
    </div>
    <button class="btn full" type="submit">➜ LOGIN</button>
   </form>
-  <p id="loginMessage"></p>
+  <p id="loginMessage" class="message"></p>
  </div>
 
  <div class="glass contact">
@@ -171,7 +172,6 @@ th{background:#073b91;color:white}
   <a href="tel:7896530701">7896530701</a>
   <a href="tel:8099874964">8099874964</a>
  </div>
- <button class="btn back-btn" onclick="goBack()">← Back</button>
 </section>
 
 <!-- DASHBOARD -->
@@ -182,10 +182,10 @@ th{background:#073b91;color:white}
    <h2>DIBIYA BROILER FARM</h2>
    <p>Farm Dashboard</p>
   </div>
-  <div class="admin" id="roleBadge">ADMIN</div>
+  <div class="admin" id="roleBadge">STAFF</div>
  </div>
 
- <div class="welcome" id="welcomeText">Welcome! Admin</div>
+ <div class="welcome" id="welcomeText">Welcome!</div>
 
  <div class="glass live-card">
   <div class="chicken">🐓</div>
@@ -203,7 +203,7 @@ th{background:#073b91;color:white}
    <strong id="totalInward">0</strong>
   </div>
   <div class="stat green">
-   <div class="symbol">↗</div>
+   <div class="symbol">📦</div>
    <small>TOTAL STOCK</small>
    <strong id="totalStock">0</strong>
   </div>
@@ -213,8 +213,8 @@ th{background:#073b91;color:white}
    <strong id="totalMortality">0</strong>
   </div>
   <div class="stat purple">
-   <div class="symbol">🛒</div>
-   <small>TOTAL SOLD</small>
+   <div class="symbol">↗</div>
+   <small>TOTAL OUTWARD</small>
    <strong id="totalSold">0</strong>
   </div>
  </div>
@@ -250,7 +250,7 @@ th{background:#073b91;color:white}
    <div class="form-grid">
     <div class="field">
      <label>Quantity</label>
-     <input id="entryQty" type="number" min="1" step="any" required placeholder="Enter quantity">
+     <input id="entryQty" type="number" min="0.01" step="any" required placeholder="Enter quantity">
     </div>
     <div class="field">
      <label>Rate (₹)</label>
@@ -266,7 +266,7 @@ th{background:#073b91;color:white}
     <textarea id="entryNote" placeholder="Remarks (optional)"></textarea>
    </div>
    <button class="btn btn-green full" id="saveEntry" type="submit">SAVE ENTRY</button>
-   <p id="entryMessage"></p>
+   <p id="entryMessage" class="message"></p>
   </form>
  </div>
 </section>
@@ -279,7 +279,7 @@ th{background:#073b91;color:white}
   <form id="mortalityForm">
    <div class="field">
     <label>Quantity</label>
-    <input id="mortalityQty" type="number" min="1" required placeholder="Number of dead birds">
+    <input id="mortalityQty" type="number" min="1" step="1" required placeholder="Number of dead birds">
    </div>
    <div class="field">
     <label>Date</label>
@@ -290,7 +290,7 @@ th{background:#073b91;color:white}
     <textarea id="mortalityNote" placeholder="Remarks"></textarea>
    </div>
    <button class="btn btn-orange full" type="submit">SAVE MORTALITY</button>
-   <p id="mortalityMessage"></p>
+   <p id="mortalityMessage" class="message"></p>
   </form>
  </div>
 </section>
@@ -312,7 +312,9 @@ th{background:#073b91;color:white}
   <button class="btn btn-green full" onclick="downloadCSV()">⬇ DOWNLOAD CSV REPORT</button>
   <div class="table-wrap" style="margin-top:14px">
    <table>
-    <thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Rate</th></tr></thead>
+    <thead>
+     <tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Rate</th></tr>
+    </thead>
     <tbody id="reportRows"></tbody>
    </table>
   </div>
@@ -353,9 +355,17 @@ const ITEMS=[
 ];
 
 const ICONS={
- "Broiler":"🐓","Kroiler":"🐔","Swimming Duck":"🦆",
- "Pig":"🐖","Cow":"🐄","Goat":"🐐","Medicine":"💊",
- "Feed":"🌾","Feeders":"🥣","Drinkers":"🚰","Other":"📦"
+ "Broiler":"🐓",
+ "Kroiler":"🐔",
+ "Swimming Duck":"🦆",
+ "Pig":"🐖",
+ "Cow":"🐄",
+ "Goat":"🐐",
+ "Medicine":"💊",
+ "Feed":"🌾",
+ "Feeders":"🥣",
+ "Drinkers":"🚰",
+ "Other":"📦"
 };
 
 let currentUser=null;
@@ -368,10 +378,18 @@ let currentPage="loginPage";
 
 const $=id=>document.getElementById(id);
 
-// PAGE NAVIGATION WITH MOBILE BACK SUPPORT
+// DATE
+function setToday(id){
+ $(id).value=new Date().toISOString().slice(0,10);
+}
+
+// PAGE NAVIGATION
 function displayPage(id){
+ const page=$(id);
+ if(!page)return;
+
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- $(id).classList.remove("hidden");
+ page.classList.remove("hidden");
  currentPage=id;
  window.scrollTo(0,0);
 }
@@ -380,9 +398,7 @@ function showPage(id,push=true){
  if(!$(id))return;
 
  if(id==="dashboardPage"){
-  pageStack=[];
-  displayPage(id);
-  history.replaceState({farmPage:id},"","#"+id);
+  goDashboard();
   return;
  }
 
@@ -394,6 +410,12 @@ function showPage(id,push=true){
  displayPage(id);
 }
 
+function goDashboard(){
+ pageStack=[];
+ displayPage("dashboardPage");
+ history.replaceState({farmPage:"dashboardPage"},"","#dashboardPage");
+}
+
 function goBack(){
  if(pageStack.length){
   history.back();
@@ -403,12 +425,6 @@ function goBack(){
   displayPage("loginPage");
   history.replaceState({farmPage:"loginPage"},"","#loginPage");
  }
-}
-
-function goDashboard(){
- pageStack=[];
- displayPage("dashboardPage");
- history.replaceState({farmPage:"dashboardPage"},"","#dashboardPage");
 }
 
 window.addEventListener("popstate",()=>{
@@ -423,12 +439,11 @@ window.addEventListener("popstate",()=>{
  }
 });
 
-function setToday(id){
- $(id).value=new Date().toISOString().slice(0,10);
-}
-
+// ITEMS
 function fillItems(){
- $("entryItem").innerHTML=ITEMS.map(i=>`<option value="${i}">${i}</option>`).join("");
+ $("entryItem").innerHTML=ITEMS.map(item=>
+  `<option value="${item}">${item}</option>`
+ ).join("");
 }
 
 function openEntry(type){
@@ -436,44 +451,152 @@ function openEntry(type){
  $("entryHeading").textContent=type.toUpperCase()+" ENTRY";
  $("entryMessage").textContent="";
  $("entryForm").reset();
- setToday("entryDate");
  fillItems();
+ setToday("entryDate");
+ $("saveEntry").disabled=false;
  showPage("entryPage");
 }
 
+// SAFE TEXT
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
+// NORMALIZE OLD AND NEW ENTRY DATA
+function normalizeItem(value){
+ const name=String(value??"").trim().toLowerCase();
+
+ const match=ITEMS.find(item=>item.toLowerCase()===name);
+ if(match)return match;
+
+ const aliases={
+  "broiler chicken":"Broiler",
+  "chicken":"Broiler",
+  "kroiler chicken":"Kroiler",
+  "duck":"Swimming Duck",
+  "swimming ducks":"Swimming Duck",
+  "pigs":"Pig",
+  "cows":"Cow",
+  "goats":"Goat",
+  "medicines":"Medicine",
+  "feeds":"Feed",
+  "feeder":"Feeders",
+  "drinker":"Drinkers"
+ };
+
+ return aliases[name]||String(value??"").trim();
+}
+
+function normalizeType(value){
+ const type=String(value??"").trim().toLowerCase();
+
+ if(["inward","in","purchase","received","stock in","stock-in"].includes(type)){
+  return "Inward";
+ }
+
+ if(["outward","out","sale","sold","stock out","stock-out"].includes(type)){
+  return "Outward";
+ }
+
+ if(["mortality","dead","death","died"].includes(type)){
+  return "Mortality";
+ }
+
+ return "";
+}
+
+function getEntryItem(e){
+ return normalizeItem(
+  e.item ?? e.category ?? e.itemName ?? e.product ?? e.name
+ );
+}
+
+function getEntryType(e){
+ return normalizeType(
+  e.type ?? e.entryType ?? e.transactionType ?? e.movement
+ );
+}
+
+function getEntryQty(e){
+ return Number(
+  e.qty ?? e.quantity ?? e.amount ?? e.totalQty ?? e.count ?? 0
+ )||0;
+}
+
+// CALCULATE ALL STOCK
 function getTotals(){
  const result={};
- ITEMS.forEach(item=>result[item]={in:0,out:0,mortality:0,stock:0});
+
+ ITEMS.forEach(item=>{
+  result[item]={
+   in:0,
+   out:0,
+   mortality:0,
+   stock:0
+  };
+ });
 
  entries.forEach(e=>{
-  if(!result[e.item])return;
-  const q=Number(e.qty)||0;
-  if(e.type==="Inward")result[e.item].in+=q;
-  if(e.type==="Outward")result[e.item].out+=q;
-  if(e.type==="Mortality")result[e.item].mortality+=q;
+  const item=getEntryItem(e);
+  const type=getEntryType(e);
+  const qty=getEntryQty(e);
+
+  if(!result[item] || !type || qty<=0)return;
+
+  if(type==="Inward"){
+   result[item].in+=qty;
+  }
+
+  if(type==="Outward"){
+   result[item].out+=qty;
+  }
+
+  if(type==="Mortality"){
+   result[item].mortality+=qty;
+  }
  });
 
  ITEMS.forEach(item=>{
-  result[item].stock=result[item].in-result[item].out-result[item].mortality;
+  result[item].stock=
+   result[item].in-
+   result[item].out-
+   result[item].mortality;
  });
 
  return result;
 }
 
+// DASHBOARD
 function renderDashboard(){
  const totals=getTotals();
- const b=totals.Broiler;
 
- $("totalInward").textContent=b.in;
- $("totalStock").textContent=b.stock;
- $("totalMortality").textContent=b.mortality;
- $("totalSold").textContent=b.out;
+ let totalIn=0;
+ let totalOut=0;
+ let totalDead=0;
+ let totalStock=0;
+
+ ITEMS.forEach(item=>{
+  const t=totals[item];
+
+  totalIn+=t.in;
+  totalOut+=t.out;
+  totalDead+=t.mortality;
+  totalStock+=t.stock;
+ });
+
+ const b=totals["Broiler"];
+
+ $("totalInward").textContent=totalIn;
+ $("totalStock").textContent=totalStock;
+ $("totalMortality").textContent=totalDead;
+ $("totalSold").textContent=totalOut;
+
  $("liveStock").textContent=b.stock+" Birds";
 
  $("broilerCalculation").textContent=
@@ -481,41 +604,61 @@ function renderDashboard(){
 
  $("stockGrid").innerHTML=ITEMS.map(item=>{
   const t=totals[item];
-  return `<div class="stock-card">
-   <div class="stock-icon">${ICONS[item]}</div>
-   <b>${item}</b>
-   <strong>Stock: ${t.stock}</strong>
-   <small>In: ${t.in} | Out: ${t.out}</small>
-   ${t.mortality?`<small>Mortality: ${t.mortality}</small>`:""}
-  </div>`;
+
+  return `
+   <div class="stock-card">
+    <div class="stock-icon">${ICONS[item]}</div>
+    <b>${item}</b>
+    <strong>Stock: ${t.stock}</strong>
+    <small>In: ${t.in} | Out: ${t.out}</small>
+    ${t.mortality?`<small>Mortality: ${t.mortality}</small>`:""}
+   </div>
+  `;
  }).join("");
 }
 
+// LEDGER
 function renderLedger(){
- const list=[...entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const list=[...entries].sort((a,b)=>
+  (Number(b.createdAt)||0)-(Number(a.createdAt)||0)
+ );
 
- $("ledgerList").innerHTML=list.map(e=>`
-  <div class="entry-row">
-   <div>
-    <b>${safeText(e.item)} - ${safeText(e.type)}</b><br>
-    Qty: ${safeText(e.qty)} | Date: ${safeText(e.date)}<br>
-    <small>${safeText(e.note||"")}</small>
+ $("ledgerList").innerHTML=list.map(e=>{
+  const item=getEntryItem(e);
+  const type=getEntryType(e)||e.type||"Entry";
+  const qty=getEntryQty(e);
+
+  return `
+   <div class="entry-row">
+    <div>
+     <b>${safeText(item)} - ${safeText(type)}</b><br>
+     Qty: ${safeText(qty)} |
+     Date: ${safeText(e.date||"")}<br>
+     <small>${safeText(e.note||e.remarks||"")}</small>
+    </div>
+    ${userRole==="admin"
+      ?`<button class="btn btn-red" onclick="deleteEntry('${e.id}')">Delete</button>`
+      :""}
    </div>
-   ${userRole==="admin"?`<button class="btn btn-red" onclick="deleteEntry('${e.id}')">Delete</button>`:""}
-  </div>`).join("")||"No entries yet.";
+  `;
+ }).join("")||"No entries yet.";
 }
 
+// REPORTS
 function renderReports(){
- const list=[...entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const list=[...entries].sort((a,b)=>
+  (Number(b.createdAt)||0)-(Number(a.createdAt)||0)
+ );
 
  $("reportRows").innerHTML=list.map(e=>`
   <tr>
-   <td>${safeText(e.date)}</td>
-   <td>${safeText(e.type)}</td>
-   <td>${safeText(e.item)}</td>
-   <td>${safeText(e.qty)}</td>
+   <td>${safeText(e.date||"")}</td>
+   <td>${safeText(getEntryType(e)||e.type||"")}</td>
+   <td>${safeText(getEntryItem(e))}</td>
+   <td>${safeText(getEntryQty(e))}</td>
    <td>${safeText(e.rate||0)}</td>
-  </tr>`).join("");
+  </tr>
+ `).join("");
 }
 
 function refreshViews(){
@@ -524,19 +667,31 @@ function refreshViews(){
  renderReports();
 }
 
+// FIRESTORE LISTENER
 function startEntriesListener(){
- if(unsubscribeEntries)unsubscribeEntries();
+ if(unsubscribeEntries){
+  unsubscribeEntries();
+  unsubscribeEntries=null;
+ }
 
  unsubscribeEntries=db.collection("farmEntries").onSnapshot(snapshot=>{
-  entries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  entries=snapshot.docs.map(doc=>({
+   id:doc.id,
+   ...doc.data()
+  }));
+
   refreshViews();
+
  },error=>{
-  alert("Database error: "+error.message);
+  console.error("Firestore read error:",error);
+  alert("Database read error: "+error.message);
  });
 }
 
+// LOGIN
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  $("loginMessage").textContent="Please wait...";
 
  try{
@@ -549,6 +704,7 @@ $("loginForm").addEventListener("submit",async e=>{
  }
 });
 
+// AUTHENTICATION
 auth.onAuthStateChanged(async user=>{
  if(!user){
   currentUser=null;
@@ -559,6 +715,7 @@ auth.onAuthStateChanged(async user=>{
    unsubscribeEntries=null;
   }
 
+  entries=[];
   displayPage("loginPage");
   history.replaceState({farmPage:"loginPage"},"","#loginPage");
   return;
@@ -570,7 +727,7 @@ auth.onAuthStateChanged(async user=>{
   const doc=await db.collection("User").doc(user.uid).get();
 
   userRole=doc.exists
-   ?(doc.data().role||"staff").toLowerCase()
+   ?String(doc.data().role||"staff").toLowerCase()
    :"staff";
 
   $("roleBadge").textContent=userRole.toUpperCase();
@@ -584,16 +741,27 @@ auth.onAuthStateChanged(async user=>{
  }
 });
 
+// SAVE INWARD / OUTWARD
 $("entryForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
+ if(!currentUser){
+  alert("Please login again.");
+  return;
+ }
 
  const item=$("entryItem").value;
  const qty=Number($("entryQty").value);
  const rate=Number($("entryRate").value)||0;
  const date=$("entryDate").value;
 
- if(!qty||qty<=0){
+ if(!qty || qty<=0){
   alert("Enter a valid quantity");
+  return;
+ }
+
+ if(!date){
+  alert("Select a date");
   return;
  }
 
@@ -605,14 +773,15 @@ $("entryForm").addEventListener("submit",async e=>{
  }
 
  $("saveEntry").disabled=true;
+ $("entryMessage").textContent="Saving...";
 
  try{
   await db.collection("farmEntries").add({
    type:currentEntryType,
-   item,
-   qty,
-   rate,
-   date,
+   item:item,
+   qty:qty,
+   rate:rate,
+   date:date,
    note:$("entryNote").value.trim(),
    createdBy:currentUser.uid,
    createdByEmail:currentUser.email||"",
@@ -626,18 +795,26 @@ $("entryForm").addEventListener("submit",async e=>{
 
  }catch(error){
   alert("Save error: "+error.message);
+  $("entryMessage").textContent="Entry not saved.";
  }finally{
   $("saveEntry").disabled=false;
  }
 });
 
+// MORTALITY
 $("mortalityForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
+ if(!currentUser){
+  alert("Please login again.");
+  return;
+ }
+
  const qty=Number($("mortalityQty").value);
  const available=getTotals().Broiler.stock;
+ const date=$("mortalityDate").value;
 
- if(!qty||qty<=0){
+ if(!qty || qty<=0){
   alert("Enter valid quantity");
   return;
  }
@@ -647,13 +824,18 @@ $("mortalityForm").addEventListener("submit",async e=>{
   return;
  }
 
+ if(!date){
+  alert("Select a date");
+  return;
+ }
+
  try{
   await db.collection("farmEntries").add({
    type:"Mortality",
    item:"Broiler",
-   qty,
+   qty:qty,
    rate:0,
-   date:$("mortalityDate").value,
+   date:date,
    note:$("mortalityNote").value.trim(),
    createdBy:currentUser.uid,
    createdByEmail:currentUser.email||"",
@@ -669,6 +851,7 @@ $("mortalityForm").addEventListener("submit",async e=>{
  }
 });
 
+// DELETE ENTRY
 async function deleteEntry(id){
  if(userRole!=="admin"){
   return alert("Admin access required");
@@ -683,28 +866,44 @@ async function deleteEntry(id){
  }
 }
 
+// CSV REPORT
 function downloadCSV(){
- const rows=[["Date","Type","Item","Quantity","Rate","Remarks"]];
+ const rows=[
+  ["Date","Type","Item","Quantity","Rate","Remarks"]
+ ];
 
  entries.forEach(e=>{
-  rows.push([e.date,e.type,e.item,e.qty,e.rate||0,e.note||""]);
+  rows.push([
+   e.date||"",
+   getEntryType(e)||e.type||"",
+   getEntryItem(e),
+   getEntryQty(e),
+   e.rate||0,
+   e.note||e.remarks||""
+  ]);
  });
 
  const csv=rows.map(row=>
   row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
  ).join("\n");
 
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const blob=new Blob(["\uFEFF"+csv],{
+  type:"text/csv;charset=utf-8"
+ });
+
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
 
  a.href=url;
  a.download="Dibiya-Farm-Report.csv";
+ document.body.appendChild(a);
  a.click();
+ a.remove();
 
  URL.revokeObjectURL(url);
 }
 
+// LOGOUT
 async function logout(){
  if(!confirm("Do you want to logout?"))return;
 
@@ -718,9 +917,12 @@ async function logout(){
  await auth.signOut();
 }
 
+// INITIAL SETUP
+fillItems();
 setToday("entryDate");
 setToday("mortalityDate");
+renderDashboard();
 </script>
+
 </body>
 </html>
-
