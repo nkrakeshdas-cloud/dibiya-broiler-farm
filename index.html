@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -230,7 +229,7 @@ th{background:#073b91;color:white}
  </div>
 
  <div class="bottom-nav">
-  <button class="nav-btn" onclick="showPage('dashboardPage')"><span>⌂</span>Home</button>
+  <button class="nav-btn" onclick="goDashboard()"><span>⌂</span>Home</button>
   <button class="nav-btn" onclick="openEntry('Inward')"><span>＋</span>Inward</button>
   <button class="nav-btn" onclick="openEntry('Outward')"><span>➜</span>Outward</button>
   <button class="nav-btn" onclick="showPage('reportsPage')"><span>▤</span>Reports</button>
@@ -242,7 +241,7 @@ th{background:#073b91;color:white}
 <section id="entryPage" class="page hidden">
  <div class="brand"><h1 id="entryHeading">INWARD ENTRY</h1></div>
  <div class="glass panel">
-  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <button class="btn back-btn" onclick="goDashboard()">← Back to Dashboard</button>
   <form id="entryForm">
    <div class="field">
     <label>Item</label>
@@ -276,7 +275,7 @@ th{background:#073b91;color:white}
 <section id="mortalityPage" class="page hidden">
  <div class="brand"><h1>BROILER MORTALITY</h1></div>
  <div class="glass panel">
-  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <button class="btn back-btn" onclick="goDashboard()">← Back to Dashboard</button>
   <form id="mortalityForm">
    <div class="field">
     <label>Quantity</label>
@@ -300,7 +299,7 @@ th{background:#073b91;color:white}
 <section id="ledgerPage" class="page hidden">
  <div class="brand"><h1>FARM LEDGER</h1></div>
  <div class="glass panel">
-  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <button class="btn back-btn" onclick="goDashboard()">← Back to Dashboard</button>
   <div id="ledgerList" class="entry-list"></div>
  </div>
 </section>
@@ -309,7 +308,7 @@ th{background:#073b91;color:white}
 <section id="reportsPage" class="page hidden">
  <div class="brand"><h1>FARM REPORTS</h1></div>
  <div class="glass panel">
-  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <button class="btn back-btn" onclick="goDashboard()">← Back to Dashboard</button>
   <button class="btn btn-green full" onclick="downloadCSV()">⬇ DOWNLOAD CSV REPORT</button>
   <div class="table-wrap" style="margin-top:14px">
    <table>
@@ -324,7 +323,7 @@ th{background:#073b91;color:white}
 <section id="menuPage" class="page hidden">
  <div class="brand"><h1>FARM MENU</h1></div>
  <div class="glass panel">
-  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <button class="btn back-btn" onclick="goDashboard()">← Back to Dashboard</button>
   <button class="btn btn-green full" style="margin:5px 0" onclick="openEntry('Inward')">＋ Inward Stock</button>
   <button class="btn btn-blue full" style="margin:5px 0" onclick="openEntry('Outward')">↗ Outward Stock</button>
   <button class="btn btn-orange full" style="margin:5px 0" onclick="showPage('mortalityPage')">☠ Mortality Entry</button>
@@ -365,29 +364,63 @@ let entries=[];
 let currentEntryType="Inward";
 let unsubscribeEntries=null;
 let pageStack=[];
+let currentPage="loginPage";
 
 const $=id=>document.getElementById(id);
 
-function showPage(id,push=true){
- const current=document.querySelector(".page:not(.hidden)");
- if(current && current.id!==id && push) pageStack.push(current.id);
+// PAGE NAVIGATION WITH MOBILE BACK SUPPORT
+function displayPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  $(id).classList.remove("hidden");
+ currentPage=id;
  window.scrollTo(0,0);
+}
+
+function showPage(id,push=true){
+ if(!$(id))return;
+
+ if(id==="dashboardPage"){
+  pageStack=[];
+  displayPage(id);
+  history.replaceState({farmPage:id},"","#"+id);
+  return;
+ }
+
+ if(push && currentPage!==id){
+  pageStack.push(currentPage);
+  history.pushState({farmPage:id},"","#"+id);
+ }
+
+ displayPage(id);
 }
 
 function goBack(){
  if(pageStack.length){
-  const previous=pageStack.pop();
-  showPage(previous,false);
+  history.back();
+ }else if(currentUser){
+  goDashboard();
  }else{
-  showPage("loginPage",false);
+  displayPage("loginPage");
+  history.replaceState({farmPage:"loginPage"},"","#loginPage");
  }
 }
 
+function goDashboard(){
+ pageStack=[];
+ displayPage("dashboardPage");
+ history.replaceState({farmPage:"dashboardPage"},"","#dashboardPage");
+}
+
 window.addEventListener("popstate",()=>{
- if(pageStack.length)goBack();
- else showPage("loginPage",false);
+ if(pageStack.length){
+  const previous=pageStack.pop();
+  displayPage(previous);
+ }else if(currentUser){
+  displayPage("dashboardPage");
+  history.replaceState({farmPage:"dashboardPage"},"","#dashboardPage");
+ }else{
+  displayPage("loginPage");
+ }
 });
 
 function setToday(id){
@@ -417,6 +450,7 @@ function safeText(value){
 function getTotals(){
  const result={};
  ITEMS.forEach(item=>result[item]={in:0,out:0,mortality:0,stock:0});
+
  entries.forEach(e=>{
   if(!result[e.item])return;
   const q=Number(e.qty)||0;
@@ -424,20 +458,24 @@ function getTotals(){
   if(e.type==="Outward")result[e.item].out+=q;
   if(e.type==="Mortality")result[e.item].mortality+=q;
  });
+
  ITEMS.forEach(item=>{
   result[item].stock=result[item].in-result[item].out-result[item].mortality;
  });
+
  return result;
 }
 
 function renderDashboard(){
  const totals=getTotals();
  const b=totals.Broiler;
+
  $("totalInward").textContent=b.in;
  $("totalStock").textContent=b.stock;
  $("totalMortality").textContent=b.mortality;
  $("totalSold").textContent=b.out;
  $("liveStock").textContent=b.stock+" Birds";
+
  $("broilerCalculation").textContent=
   `${b.in} Inward • ${b.mortality} Mortality • ${b.out} Sold`;
 
@@ -455,6 +493,7 @@ function renderDashboard(){
 
 function renderLedger(){
  const list=[...entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
  $("ledgerList").innerHTML=list.map(e=>`
   <div class="entry-row">
    <div>
@@ -468,10 +507,15 @@ function renderLedger(){
 
 function renderReports(){
  const list=[...entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
  $("reportRows").innerHTML=list.map(e=>`
-  <tr><td>${safeText(e.date)}</td><td>${safeText(e.type)}</td>
-  <td>${safeText(e.item)}</td><td>${safeText(e.qty)}</td>
-  <td>${safeText(e.rate||0)}</td></tr>`).join("");
+  <tr>
+   <td>${safeText(e.date)}</td>
+   <td>${safeText(e.type)}</td>
+   <td>${safeText(e.item)}</td>
+   <td>${safeText(e.qty)}</td>
+   <td>${safeText(e.rate||0)}</td>
+  </tr>`).join("");
 }
 
 function refreshViews(){
@@ -482,6 +526,7 @@ function refreshViews(){
 
 function startEntriesListener(){
  if(unsubscribeEntries)unsubscribeEntries();
+
  unsubscribeEntries=db.collection("farmEntries").onSnapshot(snapshot=>{
   entries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
   refreshViews();
@@ -493,8 +538,12 @@ function startEntriesListener(){
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
  $("loginMessage").textContent="Please wait...";
+
  try{
-  await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
+  await auth.signInWithEmailAndPassword(
+   $("email").value.trim(),
+   $("password").value
+  );
  }catch(error){
   $("loginMessage").textContent=error.message;
  }
@@ -503,18 +552,33 @@ $("loginForm").addEventListener("submit",async e=>{
 auth.onAuthStateChanged(async user=>{
  if(!user){
   currentUser=null;
-  if(unsubscribeEntries)unsubscribeEntries();
-  showPage("loginPage",false);
+  pageStack=[];
+
+  if(unsubscribeEntries){
+   unsubscribeEntries();
+   unsubscribeEntries=null;
+  }
+
+  displayPage("loginPage");
+  history.replaceState({farmPage:"loginPage"},"","#loginPage");
   return;
  }
+
  currentUser=user;
+
  try{
   const doc=await db.collection("User").doc(user.uid).get();
-  userRole=doc.exists?(doc.data().role||"staff").toLowerCase():"staff";
+
+  userRole=doc.exists
+   ?(doc.data().role||"staff").toLowerCase()
+   :"staff";
+
   $("roleBadge").textContent=userRole.toUpperCase();
   $("welcomeText").textContent="Welcome! "+userRole.toUpperCase();
+
   startEntriesListener();
-  showPage("dashboardPage",false);
+  goDashboard();
+
  }catch(error){
   alert("User information error: "+error.message);
  }
@@ -522,30 +586,44 @@ auth.onAuthStateChanged(async user=>{
 
 $("entryForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  const item=$("entryItem").value;
  const qty=Number($("entryQty").value);
  const rate=Number($("entryRate").value)||0;
  const date=$("entryDate").value;
- if(!qty||qty<=0){alert("Enter a valid quantity");return;}
+
+ if(!qty||qty<=0){
+  alert("Enter a valid quantity");
+  return;
+ }
 
  const totals=getTotals();
+
  if(currentEntryType==="Outward" && qty>totals[item].stock){
   alert("Not enough stock! Available stock: "+totals[item].stock);
   return;
  }
+
  $("saveEntry").disabled=true;
+
  try{
   await db.collection("farmEntries").add({
-   type:currentEntryType,item,qty,rate,date,
+   type:currentEntryType,
+   item,
+   qty,
+   rate,
+   date,
    note:$("entryNote").value.trim(),
    createdBy:currentUser.uid,
    createdByEmail:currentUser.email||"",
    createdAt:Date.now()
   });
+
   $("entryMessage").textContent="Entry saved successfully!";
   $("entryForm").reset();
   setToday("entryDate");
   $("entryItem").value=item;
+
  }catch(error){
   alert("Save error: "+error.message);
  }finally{
@@ -555,51 +633,89 @@ $("entryForm").addEventListener("submit",async e=>{
 
 $("mortalityForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  const qty=Number($("mortalityQty").value);
  const available=getTotals().Broiler.stock;
- if(!qty||qty<=0){alert("Enter valid quantity");return;}
- if(qty>available){alert("Mortality cannot exceed live broiler stock: "+available);return;}
+
+ if(!qty||qty<=0){
+  alert("Enter valid quantity");
+  return;
+ }
+
+ if(qty>available){
+  alert("Mortality cannot exceed live broiler stock: "+available);
+  return;
+ }
+
  try{
   await db.collection("farmEntries").add({
-   type:"Mortality",item:"Broiler",qty,
-   rate:0,date:$("mortalityDate").value,
+   type:"Mortality",
+   item:"Broiler",
+   qty,
+   rate:0,
+   date:$("mortalityDate").value,
    note:$("mortalityNote").value.trim(),
    createdBy:currentUser.uid,
    createdByEmail:currentUser.email||"",
    createdAt:Date.now()
   });
+
   $("mortalityMessage").textContent="Mortality saved successfully!";
   $("mortalityForm").reset();
   setToday("mortalityDate");
+
  }catch(error){
   alert("Save error: "+error.message);
  }
 });
 
 async function deleteEntry(id){
- if(userRole!=="admin")return alert("Admin access required");
+ if(userRole!=="admin"){
+  return alert("Admin access required");
+ }
+
  if(!confirm("Are you sure you want to delete this entry?"))return;
+
  try{
   await db.collection("farmEntries").doc(id).delete();
- }catch(error){alert("Delete error: "+error.message);}
+ }catch(error){
+  alert("Delete error: "+error.message);
+ }
 }
 
 function downloadCSV(){
  const rows=[["Date","Type","Item","Quantity","Rate","Remarks"]];
- entries.forEach(e=>rows.push([e.date,e.type,e.item,e.qty,e.rate||0,e.note||""]));
- const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+
+ entries.forEach(e=>{
+  rows.push([e.date,e.type,e.item,e.qty,e.rate||0,e.note||""]);
+ });
+
+ const csv=rows.map(row=>
+  row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
+ ).join("\n");
+
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download="Dibiya-Farm-Report.csv";a.click();
+
+ a.href=url;
+ a.download="Dibiya-Farm-Report.csv";
+ a.click();
+
  URL.revokeObjectURL(url);
 }
 
 async function logout(){
  if(!confirm("Do you want to logout?"))return;
- if(unsubscribeEntries)unsubscribeEntries();
- await auth.signOut();
+
  pageStack=[];
+
+ if(unsubscribeEntries){
+  unsubscribeEntries();
+  unsubscribeEntries=null;
+ }
+
+ await auth.signOut();
 }
 
 setToday("entryDate");
@@ -607,3 +723,4 @@ setToday("mortalityDate");
 </script>
 </body>
 </html>
+
