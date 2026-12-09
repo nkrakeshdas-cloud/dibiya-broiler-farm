@@ -13,217 +13,329 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;font-family:Arial,sans-serif;color:#222;
+ margin:0;font-family:Arial,sans-serif;color:#10244b;
  background:
- linear-gradient(rgba(255,255,255,.48),rgba(255,255,255,.48)),
- url("dibiya-background.jpg") center center/cover fixed;
+ linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),
+ url("./dibiya-background.jpg") center center/cover fixed;
+ min-height:100vh
 }
-header{
- background:rgba(0,105,55,.90);color:white;
- text-align:center;padding:25px 12px;
-}
-header h1{margin:0 0 12px;font-size:27px}
-header p{margin:0;font-size:18px}
-.container{max-width:1100px;margin:auto;padding:15px}
-.card{
- background:rgba(255,255,255,.95);
- padding:20px;margin:15px 0;border-radius:25px;
- box-shadow:0 4px 15px #0002;
-}
-.contact{text-align:center;color:#176b3a;font-weight:bold;font-size:20px}
-.contact h3{margin:5px}
-h2{color:#176b3a}
-input,select{
- width:100%;padding:15px;margin:7px 0;
- border:1px solid #ccc;border-radius:12px;font-size:16px;
-}
-button{
- border:0;border-radius:12px;padding:15px;
- color:white;background:#176b3a;font-size:16px;
- font-weight:bold;cursor:pointer;
-}
-button:active{opacity:.8}
-.full{width:100%}
-.menu{
- display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
-}
-.menu button{min-height:75px;font-size:17px}
-.green{background:linear-gradient(135deg,#00b84a,#008b38)}
-.blue{background:linear-gradient(135deg,#1689ee,#0759bd)}
-.orange{background:linear-gradient(135deg,#ff9d16,#e66b00)}
-.purple{background:linear-gradient(135deg,#a34be9,#6422bd)}
-.summary{
- display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
-}
-.stat{
- border-radius:25px;padding:23px 8px;
- text-align:center;color:white;font-size:16px;
-}
-.stat strong{display:block;font-size:32px;margin-top:8px}
-.item-grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
-}
-.item-card{
- background:linear-gradient(145deg,#ffffff,#e9f5ec);
- border-radius:17px;padding:15px;
- border-left:6px solid #16834a;
- box-shadow:0 2px 8px #0001;
-}
-.item-card h3{margin:0 0 12px;color:#176b3a;font-size:18px}
-.item-card p{margin:7px 0;font-size:14px}
-.stock-number{font-size:23px;font-weight:bold;color:#087b38}
-.section{display:none}
-.section.active{display:block}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
+.page{min-height:100vh;padding:12px;max-width:900px;margin:auto}
+.glass{
+ background:rgba(255,255,255,.83);
+ border:1px solid rgba(255,255,255,.9);
+ border-radius:20px;
+ box-shadow:0 5px 18px #26334b35;
+ backdrop-filter:blur(5px)
+}
+.brand{
+ background:#063b91;color:white;border-radius:22px;
+ text-align:center;padding:13px 8px;margin:12px 0;
+ border:2px solid white;box-shadow:0 4px 12px #001c4b55
+}
+.brand h1{margin:0;color:#ffdc25;font-size:clamp(21px,5vw,34px)}
+.brand p{margin:4px 0 0;font-weight:bold;font-size:17px}
+.logo{font-size:65px;text-align:center;margin:8px 0 -8px}
+.login-card{max-width:570px;margin:12px auto;padding:18px}
+.field{margin:12px 0}
+.field label{display:block;font-weight:bold;margin-bottom:7px}
+.field input,.field select,.field textarea{
+ width:100%;padding:13px;border:2px solid #cbd6ef;
+ border-radius:30px;background:#f3f4ff;color:#10244b;outline:none
+}
+.field textarea{border-radius:14px;min-height:75px}
+.btn{
+ border:0;border-radius:30px;padding:13px 18px;
+ color:white;font-weight:bold;background:#073b91
+}
+.btn:disabled{opacity:.5}
+.btn-green{background:#087747}
+.btn-orange{background:#ed7900}
+.btn-red{background:#c62828}
+.btn-blue{background:#0877e8}
+.btn-purple{background:#7622bd}
+.full{width:100%}
+.back-btn{margin:10px 0;background:#0750a9}
+.contact{
+ text-align:center;padding:12px 8px;margin:12px auto;
+ max-width:570px;font-weight:bold;font-size:17px
+}
+.contact a{color:#063b91;text-decoration:none;display:inline-block;margin:4px 8px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.menu-btn{background:#0649a5;color:white;border:0;border-radius:15px;padding:12px 17px;font-size:23px}
+.admin{background:#09a72c;color:white;padding:10px 17px;border-radius:25px;font-weight:bold}
+.dash-title{background:#063b91;color:white;border:2px solid white;border-radius:30px;text-align:center;padding:9px 15px;flex:1}
+.dash-title h2{margin:0;color:#ffdc25;font-size:clamp(17px,4vw,25px)}
+.dash-title p{margin:2px 0 0;font-weight:bold}
+.welcome{
+ margin:12px 0 8px;text-align:center;background:#063b91;color:#ffdc25;
+ border-radius:30px;padding:8px;font-weight:bold
+}
+.live-card{
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ text-align:center;padding:13px;margin:10px 0
+}
+.live-card .chicken{font-size:55px}
+.live-card h2{font-size:clamp(30px,8vw,48px);color:#e40000;margin:3px}
+.live-card p{font-weight:bold;margin:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.stat{
+ color:white;text-align:center;padding:12px 4px;border-radius:19px;
+ border:2px solid #ffffffb0;box-shadow:0 4px 9px #0003
+}
+.stat .symbol{font-size:25px}
+.stat small{display:block;font-weight:bold;font-size:clamp(9px,2.5vw,14px)}
+.stat strong{font-size:clamp(22px,6vw,34px);display:block}
+.blue{background:#087df0}.green{background:#00a34d}
+.orange{background:#f47700}.purple{background:#8700c9}
+.section-title{
+ background:#063b91;color:#ffdf2e;border-radius:25px;
+ text-align:center;padding:8px;margin:15px auto 9px;
+ max-width:420px;font-weight:bold;font-size:20px
+}
+.stock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stock-card{
+ background:rgba(255,255,255,.9);border:2px solid white;
+ border-radius:15px;text-align:center;padding:8px 3px;
+ box-shadow:0 3px 8px #0002;min-width:0
+}
+.stock-icon{font-size:27px}
+.stock-card b{display:block;font-size:13px}
+.stock-card strong{display:block;color:#00812c;font-size:14px}
+.stock-card small{font-size:10px;color:#334}
+.bottom-nav{
+ display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+ margin:12px 0;position:sticky;bottom:5px
+}
+.nav-btn{
+ border:1px solid white;border-radius:15px;padding:9px 2px;
+ background:rgba(255,255,255,.94);color:#08285d;
+ font-weight:bold;text-align:center
+}
+.nav-btn span{display:block;font-size:23px}
+.panel{padding:16px;margin:12px 0}
+.panel h2{margin:0 0 12px;color:#073b91}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-grid .field{margin:5px 0}
+.entry-list{margin-top:15px}
+.entry-row{
+ background:#ffffffdf;border-radius:12px;padding:10px;margin:7px 0;
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+ font-size:13px
+}
+.entry-row button{padding:7px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#ffffffed;font-size:13px}
+th,td{padding:9px 5px;border:1px solid #ccd5e4;text-align:center}
+th{background:#073b91;color:white}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
-th{background:#e8f3eb}
-.danger{background:#c62828;padding:8px}
-.small{font-size:13px;color:#666}
-@media(max-width:380px){
- .item-grid{grid-template-columns:1fr}
- header h1{font-size:23px}
+.notice{padding:10px;border-radius:12px;background:#fff4d9;margin:10px 0}
+@media(max-width:520px){
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stat{padding:9px 2px}
+ .stock-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .form-grid{grid-template-columns:1fr}
+ .page{padding:8px}
+ .live-card .chicken{font-size:38px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-<h1>🐓 DIBIYA BROILER FARM</h1>
-<p>Stock & Ledger Management</p>
-</header>
+<!-- LOGIN -->
+<section id="loginPage" class="page">
+ <div class="logo">🐓</div>
+ <div class="brand">
+  <h1>DIBIYA BROILER FARM</h1>
+  <p>Farm Management System</p>
+ </div>
 
-<div class="container">
+ <div class="glass login-card">
+  <form id="loginForm">
+   <div class="field">
+    <label>Email Address</label>
+    <input id="email" type="email" placeholder="Enter email" required>
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Enter password" required>
+   </div>
+   <button class="btn full" type="submit">➜ LOGIN</button>
+  </form>
+  <p id="loginMessage"></p>
+ </div>
 
-<div class="card contact">
-<h3>Dibiya Enterprises</h3>
-<p>☎ 7896530701 &nbsp; ☎ 8099874964</p>
-</div>
-
-<div id="loginBox" class="card">
-<h2>Staff Login</h2>
-<input id="email" type="email" placeholder="Email Address">
-<input id="password" type="password" placeholder="Password">
-<button class="full" onclick="login()">Login</button>
-<p id="loginMsg" class="small"></p>
-</div>
-
-<div id="app" class="hidden">
-
-<div class="card">
-<h2>Farm Dashboard</h2>
-<p id="welcome">Welcome!</p>
-<button class="full" style="background:#455a64" onclick="logout()">Logout</button>
-</div>
-
-<div class="card">
-<h2>Farm Dashboard</h2>
-<div class="summary">
-<div class="stat blue">
-Total Broiler Inward
-<strong id="totalIn">0</strong>
-</div>
-<div class="stat green">
-Live Broiler Stock
-<strong id="liveStock">0</strong>
-</div>
-<div class="stat orange">
-Mortality
-<strong id="totalDeath">0</strong>
-</div>
-<div class="stat purple">
-Sold
-<strong id="totalSold">0</strong>
-</div>
-</div>
-</div>
-
-<div class="card">
-<h2>Item-wise Stock</h2>
-<div class="item-grid" id="itemCards"></div>
-</div>
-
-<div class="card">
-<h2>Farm Menu</h2>
-<div class="menu">
-<button class="green" onclick="showPage('inward')">🛒 Inward Stock</button>
-<button class="blue" onclick="showPage('outward')">🛒 Outward Stock / Sales</button>
-<button class="orange" onclick="showPage('mortality')">☠ Mortality</button>
-<button class="purple" onclick="showPage('ledger')">📒 Ledger</button>
-<button class="blue" onclick="showPage('reports')">📊 Reports</button>
-</div>
-</div>
-
-<section id="inward" class="section">
-<div class="card">
-<h2>Inward Stock Entry</h2>
-<input type="date" id="inDate">
-<select id="inItem"></select>
-<input type="number" id="inQty" placeholder="Quantity" min="1">
-<input type="number" id="inRate" placeholder="Rate (optional)" min="0">
-<input id="inNote" placeholder="Remarks">
-<button class="full" onclick="saveEntry('Inward')">Save Inward</button>
-<button class="full" style="background:#455a64" onclick="showPage('dashboard')">Back to Dashboard</button>
-</div>
+ <div class="glass contact">
+  <div>📞 Contact Us</div>
+  <a href="tel:7896530701">7896530701</a>
+  <a href="tel:8099874964">8099874964</a>
+ </div>
+ <button class="btn back-btn" onclick="goBack()">← Back</button>
 </section>
 
-<section id="outward" class="section">
-<div class="card">
-<h2>Outward Stock Entry</h2>
-<input type="date" id="outDate">
-<select id="outItem"></select>
-<input type="number" id="outQty" placeholder="Quantity" min="1">
-<input type="number" id="outRate" placeholder="Rate (optional)" min="0">
-<input id="outNote" placeholder="Customer / Remarks">
-<button class="full" onclick="saveEntry('Outward')">Save Outward</button>
-<button class="full" style="background:#455a64" onclick="showPage('dashboard')">Back to Dashboard</button>
-</div>
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="page hidden">
+ <div class="topbar">
+  <button class="menu-btn" onclick="showPage('menuPage')">☰</button>
+  <div class="dash-title">
+   <h2>DIBIYA BROILER FARM</h2>
+   <p>Farm Dashboard</p>
+  </div>
+  <div class="admin" id="roleBadge">ADMIN</div>
+ </div>
+
+ <div class="welcome" id="welcomeText">Welcome! Admin</div>
+
+ <div class="glass live-card">
+  <div class="chicken">🐓</div>
+  <div>
+   <b>LIVE BROILER STOCK</b>
+   <h2 id="liveStock">0 Birds</h2>
+   <p id="broilerCalculation">0 Inward • 0 Mortality • 0 Sold</p>
+  </div>
+ </div>
+
+ <div class="stats">
+  <div class="stat blue">
+   <div class="symbol">⇩</div>
+   <small>TOTAL INWARD</small>
+   <strong id="totalInward">0</strong>
+  </div>
+  <div class="stat green">
+   <div class="symbol">↗</div>
+   <small>TOTAL STOCK</small>
+   <strong id="totalStock">0</strong>
+  </div>
+  <div class="stat orange">
+   <div class="symbol">☠</div>
+   <small>MORTALITY</small>
+   <strong id="totalMortality">0</strong>
+  </div>
+  <div class="stat purple">
+   <div class="symbol">🛒</div>
+   <small>TOTAL SOLD</small>
+   <strong id="totalSold">0</strong>
+  </div>
+ </div>
+
+ <div class="section-title">📦 Stock Categories</div>
+ <div id="stockGrid" class="stock-grid"></div>
+
+ <div class="glass contact">
+  📞 Contact:
+  <a href="tel:7896530701">7896530701</a>
+  <a href="tel:8099874964">8099874964</a>
+ </div>
+
+ <div class="bottom-nav">
+  <button class="nav-btn" onclick="showPage('dashboardPage')"><span>⌂</span>Home</button>
+  <button class="nav-btn" onclick="openEntry('Inward')"><span>＋</span>Inward</button>
+  <button class="nav-btn" onclick="openEntry('Outward')"><span>➜</span>Outward</button>
+  <button class="nav-btn" onclick="showPage('reportsPage')"><span>▤</span>Reports</button>
+  <button class="nav-btn" onclick="showPage('menuPage')"><span>☰</span>Menu</button>
+ </div>
 </section>
 
-<section id="mortality" class="section">
-<div class="card">
-<h2>Broiler Mortality Entry</h2>
-<input type="date" id="deathDate">
-<input type="number" id="deathQty" placeholder="Number of deaths" min="1">
-<input id="deathNote" placeholder="Remarks">
-<button class="full" onclick="saveMortality()">Save Mortality</button>
-<button class="full" style="background:#455a64" onclick="showPage('dashboard')">Back to Dashboard</button>
-</div>
+<!-- ENTRY PAGE -->
+<section id="entryPage" class="page hidden">
+ <div class="brand"><h1 id="entryHeading">INWARD ENTRY</h1></div>
+ <div class="glass panel">
+  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <form id="entryForm">
+   <div class="field">
+    <label>Item</label>
+    <select id="entryItem" required></select>
+   </div>
+   <div class="form-grid">
+    <div class="field">
+     <label>Quantity</label>
+     <input id="entryQty" type="number" min="1" step="any" required placeholder="Enter quantity">
+    </div>
+    <div class="field">
+     <label>Rate (₹)</label>
+     <input id="entryRate" type="number" min="0" step="any" placeholder="Enter rate">
+    </div>
+    <div class="field">
+     <label>Date</label>
+     <input id="entryDate" type="date" required>
+    </div>
+   </div>
+   <div class="field">
+    <label>Remarks</label>
+    <textarea id="entryNote" placeholder="Remarks (optional)"></textarea>
+   </div>
+   <button class="btn btn-green full" id="saveEntry" type="submit">SAVE ENTRY</button>
+   <p id="entryMessage"></p>
+  </form>
+ </div>
 </section>
 
-<section id="ledger" class="section">
-<div class="card">
-<h2>Stock Ledger</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Date</th><th>Type</th><th>Item</th>
-<th>Qty</th><th>Rate</th><th>Remarks</th><th>Action</th>
-</tr>
-</thead>
-<tbody id="ledgerRows"></tbody>
-</table>
-</div>
-<button class="full" style="background:#455a64" onclick="showPage('dashboard')">Back to Dashboard</button>
-</div>
+<!-- MORTALITY -->
+<section id="mortalityPage" class="page hidden">
+ <div class="brand"><h1>BROILER MORTALITY</h1></div>
+ <div class="glass panel">
+  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <form id="mortalityForm">
+   <div class="field">
+    <label>Quantity</label>
+    <input id="mortalityQty" type="number" min="1" required placeholder="Number of dead birds">
+   </div>
+   <div class="field">
+    <label>Date</label>
+    <input id="mortalityDate" type="date" required>
+   </div>
+   <div class="field">
+    <label>Remarks</label>
+    <textarea id="mortalityNote" placeholder="Remarks"></textarea>
+   </div>
+   <button class="btn btn-orange full" type="submit">SAVE MORTALITY</button>
+   <p id="mortalityMessage"></p>
+  </form>
+ </div>
 </section>
 
-<section id="reports" class="section">
-<div class="card">
-<h2>Stock Reports</h2>
-<div id="reportSummary"></div>
-<button class="full" onclick="exportCSV()">Download CSV Report</button>
-<button class="full" style="background:#455a64" onclick="showPage('dashboard')">Back to Dashboard</button>
-</div>
+<!-- LEDGER -->
+<section id="ledgerPage" class="page hidden">
+ <div class="brand"><h1>FARM LEDGER</h1></div>
+ <div class="glass panel">
+  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <div id="ledgerList" class="entry-list"></div>
+ </div>
 </section>
 
-</div>
-</div>
+<!-- REPORTS -->
+<section id="reportsPage" class="page hidden">
+ <div class="brand"><h1>FARM REPORTS</h1></div>
+ <div class="glass panel">
+  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <button class="btn btn-green full" onclick="downloadCSV()">⬇ DOWNLOAD CSV REPORT</button>
+  <div class="table-wrap" style="margin-top:14px">
+   <table>
+    <thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Rate</th></tr></thead>
+    <tbody id="reportRows"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- MENU -->
+<section id="menuPage" class="page hidden">
+ <div class="brand"><h1>FARM MENU</h1></div>
+ <div class="glass panel">
+  <button class="btn back-btn" onclick="showPage('dashboardPage')">← Back to Dashboard</button>
+  <button class="btn btn-green full" style="margin:5px 0" onclick="openEntry('Inward')">＋ Inward Stock</button>
+  <button class="btn btn-blue full" style="margin:5px 0" onclick="openEntry('Outward')">↗ Outward Stock</button>
+  <button class="btn btn-orange full" style="margin:5px 0" onclick="showPage('mortalityPage')">☠ Mortality Entry</button>
+  <button class="btn btn-purple full" style="margin:5px 0" onclick="showPage('ledgerPage')">▤ Ledger</button>
+  <button class="btn btn-blue full" style="margin:5px 0" onclick="showPage('reportsPage')">▥ Reports</button>
+  <button class="btn btn-red full" style="margin:5px 0" onclick="logout()">LOGOUT</button>
+ </div>
+</section>
 
 <script>
+// FIREBASE CONFIGURATION
 firebase.initializeApp({
  apiKey:"AIzaSyBJTv_O67FEJRHQgefoLR1K19h1gvvniu8",
  authDomain:"dd-enterprises-52641.firebaseapp.com",
@@ -237,222 +349,261 @@ const auth=firebase.auth();
 const db=firebase.firestore();
 
 const ITEMS=[
- "Broiler",
- "Broiler Chicks",
- "Feed",
- "Medicine",
- "Swimming Duck",
- "Pig",
- "Cow",
- "Goat",
- "Kroiler"
+ "Broiler","Kroiler","Swimming Duck","Pig","Cow","Goat",
+ "Medicine","Feed","Feeders","Drinkers","Other"
 ];
+
+const ICONS={
+ "Broiler":"🐓","Kroiler":"🐔","Swimming Duck":"🦆",
+ "Pig":"🐖","Cow":"🐄","Goat":"🐐","Medicine":"💊",
+ "Feed":"🌾","Feeders":"🥣","Drinkers":"🚰","Other":"📦"
+};
 
 let currentUser=null;
 let userRole="staff";
 let entries=[];
-let unsubscribe=null;
+let currentEntryType="Inward";
+let unsubscribeEntries=null;
+let pageStack=[];
 
-function itemName(name){
- const n=String(name||"").trim().toLowerCase();
- if(n==="broiler")return "Broiler";
- if(["broiler chick","broiler chicks","chick","chicks"].includes(n))return "Broiler Chicks";
- if(n==="feed")return "Feed";
- if(["medicine","medicin","vaccine"].includes(n))return "Medicine";
- if(["swimming duck","duck","ducks"].includes(n))return "Swimming Duck";
- if(["pig","gahori","gahory"].includes(n))return "Pig";
- if(["cow","goru","cattle"].includes(n))return "Cow";
- if(["goat","sagoli"].includes(n))return "Goat";
- if(["kroiler","koiler"].includes(n))return "Kroiler";
- return String(name||"").trim();
-}
+const $=id=>document.getElementById(id);
 
-function setupItems(){
- const html=ITEMS.map(x=>`<option value="${x}">${x}</option>`).join("");
- document.getElementById("inItem").innerHTML=html;
- document.getElementById("outItem").innerHTML=html;
-}
-
-function showPage(id){
- document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
- if(id!=="dashboard"){
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll("#app > .card").forEach(x=>x.classList.add("hidden"));
- }else{
-  document.querySelectorAll("#app > .card").forEach(x=>x.classList.remove("hidden"));
- }
+function showPage(id,push=true){
+ const current=document.querySelector(".page:not(.hidden)");
+ if(current && current.id!==id && push) pageStack.push(current.id);
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ $(id).classList.remove("hidden");
  window.scrollTo(0,0);
 }
 
-function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||!password){alert("Enter email and password");return;}
- document.getElementById("loginMsg").innerText="Logging in...";
- auth.signInWithEmailAndPassword(email,password)
- .catch(e=>document.getElementById("loginMsg").innerText=e.message);
+function goBack(){
+ if(pageStack.length){
+  const previous=pageStack.pop();
+  showPage(previous,false);
+ }else{
+  showPage("loginPage",false);
+ }
 }
 
-function logout(){auth.signOut();}
-
-auth.onAuthStateChanged(async user=>{
- if(unsubscribe){unsubscribe();unsubscribe=null;}
- if(!user){
-  currentUser=null;
-  document.getElementById("loginBox").classList.remove("hidden");
-  document.getElementById("app").classList.add("hidden");
-  return;
- }
- currentUser=user;
- try{
-  const doc=await db.collection("User").doc(user.uid).get();
-  userRole=doc.exists?(doc.data().role||"staff"):"staff";
-  document.getElementById("welcome").innerText="Welcome! Role: "+userRole.toUpperCase();
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  startListener();
- }catch(e){alert("User profile error: "+e.message);}
+window.addEventListener("popstate",()=>{
+ if(pageStack.length)goBack();
+ else showPage("loginPage",false);
 });
 
-function startListener(){
- unsubscribe=db.collection("farmEntries").onSnapshot(snapshot=>{
-  entries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
-  renderAll();
- },error=>alert("Database error: "+error.message));
+function setToday(id){
+ $(id).value=new Date().toISOString().slice(0,10);
 }
 
-function totals(item){
- const matching=entries.filter(e=>itemName(e.item)===item);
- const inward=matching.filter(e=>e.type==="Inward").reduce((s,e)=>s+Number(e.qty||0),0);
- const outward=matching.filter(e=>e.type==="Outward").reduce((s,e)=>s+Number(e.qty||0),0);
- const death=item==="Broiler"?matching.filter(e=>e.type==="Mortality").reduce((s,e)=>s+Number(e.qty||0),0):0;
- return {inward,outward,death,stock:inward-outward-death};
+function fillItems(){
+ $("entryItem").innerHTML=ITEMS.map(i=>`<option value="${i}">${i}</option>`).join("");
 }
 
-function renderAll(){
+function openEntry(type){
+ currentEntryType=type;
+ $("entryHeading").textContent=type.toUpperCase()+" ENTRY";
+ $("entryMessage").textContent="";
+ $("entryForm").reset();
+ setToday("entryDate");
+ fillItems();
+ showPage("entryPage");
+}
+
+function safeText(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function getTotals(){
+ const result={};
+ ITEMS.forEach(item=>result[item]={in:0,out:0,mortality:0,stock:0});
+ entries.forEach(e=>{
+  if(!result[e.item])return;
+  const q=Number(e.qty)||0;
+  if(e.type==="Inward")result[e.item].in+=q;
+  if(e.type==="Outward")result[e.item].out+=q;
+  if(e.type==="Mortality")result[e.item].mortality+=q;
+ });
+ ITEMS.forEach(item=>{
+  result[item].stock=result[item].in-result[item].out-result[item].mortality;
+ });
+ return result;
+}
+
+function renderDashboard(){
+ const totals=getTotals();
+ const b=totals.Broiler;
+ $("totalInward").textContent=b.in;
+ $("totalStock").textContent=b.stock;
+ $("totalMortality").textContent=b.mortality;
+ $("totalSold").textContent=b.out;
+ $("liveStock").textContent=b.stock+" Birds";
+ $("broilerCalculation").textContent=
+  `${b.in} Inward • ${b.mortality} Mortality • ${b.out} Sold`;
+
+ $("stockGrid").innerHTML=ITEMS.map(item=>{
+  const t=totals[item];
+  return `<div class="stock-card">
+   <div class="stock-icon">${ICONS[item]}</div>
+   <b>${item}</b>
+   <strong>Stock: ${t.stock}</strong>
+   <small>In: ${t.in} | Out: ${t.out}</small>
+   ${t.mortality?`<small>Mortality: ${t.mortality}</small>`:""}
+  </div>`;
+ }).join("");
+}
+
+function renderLedger(){
+ const list=[...entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ $("ledgerList").innerHTML=list.map(e=>`
+  <div class="entry-row">
+   <div>
+    <b>${safeText(e.item)} - ${safeText(e.type)}</b><br>
+    Qty: ${safeText(e.qty)} | Date: ${safeText(e.date)}<br>
+    <small>${safeText(e.note||"")}</small>
+   </div>
+   ${userRole==="admin"?`<button class="btn btn-red" onclick="deleteEntry('${e.id}')">Delete</button>`:""}
+  </div>`).join("")||"No entries yet.";
+}
+
+function renderReports(){
+ const list=[...entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ $("reportRows").innerHTML=list.map(e=>`
+  <tr><td>${safeText(e.date)}</td><td>${safeText(e.type)}</td>
+  <td>${safeText(e.item)}</td><td>${safeText(e.qty)}</td>
+  <td>${safeText(e.rate||0)}</td></tr>`).join("");
+}
+
+function refreshViews(){
  renderDashboard();
  renderLedger();
  renderReports();
 }
 
-function renderDashboard(){
- const b=totals("Broiler");
- document.getElementById("totalIn").innerText=b.inward;
- document.getElementById("liveStock").innerText=b.stock;
- document.getElementById("totalDeath").innerText=b.death;
- document.getElementById("totalSold").innerText=b.outward;
-
- document.getElementById("itemCards").innerHTML=ITEMS.map(item=>{
-  const t=totals(item);
-  return `<div class="item-card">
-   <h3>${item}</h3>
-   <p>Total Inward: <b>${t.inward}</b></p>
-   <p>Total Outward: <b>${t.outward}</b></p>
-   <p>Current Stock:</p>
-   <div class="stock-number">${t.stock}</div>
-   ${item==="Broiler"?`<p>Mortality: <b>${t.death}</b></p>`:""}
-  </div>`;
- }).join("");
+function startEntriesListener(){
+ if(unsubscribeEntries)unsubscribeEntries();
+ unsubscribeEntries=db.collection("farmEntries").onSnapshot(snapshot=>{
+  entries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  refreshViews();
+ },error=>{
+  alert("Database error: "+error.message);
+ });
 }
 
-async function saveEntry(type){
- const isIn=type==="Inward";
- const date=document.getElementById(isIn?"inDate":"outDate").value;
- const item=document.getElementById(isIn?"inItem":"outItem").value;
- const qty=Number(document.getElementById(isIn?"inQty":"outQty").value);
- const rate=Number(document.getElementById(isIn?"inRate":"outRate").value||0);
- const note=document.getElementById(isIn?"inNote":"outNote").value.trim();
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ $("loginMessage").textContent="Please wait...";
+ try{
+  await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
+ }catch(error){
+  $("loginMessage").textContent=error.message;
+ }
+});
 
- if(!date||!item||!Number.isFinite(qty)||qty<=0){
-  alert("Enter a valid date, item and quantity.");return;
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  currentUser=null;
+  if(unsubscribeEntries)unsubscribeEntries();
+  showPage("loginPage",false);
+  return;
  }
- if(type==="Outward"){
-  const available=totals(item).stock;
-  if(qty>available){alert("Insufficient stock. Available: "+available);return;}
+ currentUser=user;
+ try{
+  const doc=await db.collection("User").doc(user.uid).get();
+  userRole=doc.exists?(doc.data().role||"staff").toLowerCase():"staff";
+  $("roleBadge").textContent=userRole.toUpperCase();
+  $("welcomeText").textContent="Welcome! "+userRole.toUpperCase();
+  startEntriesListener();
+  showPage("dashboardPage",false);
+ }catch(error){
+  alert("User information error: "+error.message);
  }
+});
+
+$("entryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const item=$("entryItem").value;
+ const qty=Number($("entryQty").value);
+ const rate=Number($("entryRate").value)||0;
+ const date=$("entryDate").value;
+ if(!qty||qty<=0){alert("Enter a valid quantity");return;}
+
+ const totals=getTotals();
+ if(currentEntryType==="Outward" && qty>totals[item].stock){
+  alert("Not enough stock! Available stock: "+totals[item].stock);
+  return;
+ }
+ $("saveEntry").disabled=true;
  try{
   await db.collection("farmEntries").add({
-   type,item:itemName(item),qty,rate,note,date,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+   type:currentEntryType,item,qty,rate,date,
+   note:$("entryNote").value.trim(),
    createdBy:currentUser.uid,
-   createdByEmail:currentUser.email
+   createdByEmail:currentUser.email||"",
+   createdAt:Date.now()
   });
-  document.getElementById(isIn?"inQty":"outQty").value="";
-  document.getElementById(isIn?"inRate":"outRate").value="";
-  document.getElementById(isIn?"inNote":"outNote").value="";
-  alert(type+" entry saved successfully.");
- }catch(e){alert("Save failed: "+e.message);}
-}
+  $("entryMessage").textContent="Entry saved successfully!";
+  $("entryForm").reset();
+  setToday("entryDate");
+  $("entryItem").value=item;
+ }catch(error){
+  alert("Save error: "+error.message);
+ }finally{
+  $("saveEntry").disabled=false;
+ }
+});
 
-async function saveMortality(){
- const date=document.getElementById("deathDate").value;
- const qty=Number(document.getElementById("deathQty").value);
- const note=document.getElementById("deathNote").value.trim();
- if(!date||!Number.isFinite(qty)||qty<=0){
-  alert("Enter a valid date and quantity.");return;
- }
- if(qty>totals("Broiler").stock){
-  alert("Mortality quantity cannot exceed live Broiler stock.");return;
- }
+$("mortalityForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const qty=Number($("mortalityQty").value);
+ const available=getTotals().Broiler.stock;
+ if(!qty||qty<=0){alert("Enter valid quantity");return;}
+ if(qty>available){alert("Mortality cannot exceed live broiler stock: "+available);return;}
  try{
   await db.collection("farmEntries").add({
-   type:"Mortality",item:"Broiler",qty,rate:0,note,date,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+   type:"Mortality",item:"Broiler",qty,
+   rate:0,date:$("mortalityDate").value,
+   note:$("mortalityNote").value.trim(),
    createdBy:currentUser.uid,
-   createdByEmail:currentUser.email
+   createdByEmail:currentUser.email||"",
+   createdAt:Date.now()
   });
-  document.getElementById("deathQty").value="";
-  document.getElementById("deathNote").value="";
-  alert("Mortality entry saved.");
- }catch(e){alert("Save failed: "+e.message);}
-}
+  $("mortalityMessage").textContent="Mortality saved successfully!";
+  $("mortalityForm").reset();
+  setToday("mortalityDate");
+ }catch(error){
+  alert("Save error: "+error.message);
+ }
+});
 
 async function deleteEntry(id){
- if(userRole!=="admin"){alert("Only admin can delete entries.");return;}
- if(!confirm("Delete this entry?"))return;
- try{await db.collection("farmEntries").doc(id).delete();}
- catch(e){alert("Delete failed: "+e.message);}
+ if(userRole!=="admin")return alert("Admin access required");
+ if(!confirm("Are you sure you want to delete this entry?"))return;
+ try{
+  await db.collection("farmEntries").doc(id).delete();
+ }catch(error){alert("Delete error: "+error.message);}
 }
 
-function renderLedger(){
- const rows=[...entries].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- document.getElementById("ledgerRows").innerHTML=rows.map(e=>`
- <tr>
- <td>${e.date||""}</td><td>${e.type||""}</td>
- <td>${itemName(e.item)}</td><td>${e.qty||0}</td>
- <td>${e.rate||0}</td><td>${e.note||""}</td>
- <td>${userRole==="admin"?`<button class="danger" onclick="deleteEntry('${e.id}')">Delete</button>`:"View"}</td>
- </tr>`).join("");
-}
-
-function renderReports(){
- document.getElementById("reportSummary").innerHTML=ITEMS.map(item=>{
-  const t=totals(item);
-  return `<p><b>${item}</b> — Inward: ${t.inward}, Outward: ${t.outward}, Current Stock: ${t.stock}</p>`;
- }).join("");
-}
-
-function exportCSV(){
- const header=["Date","Type","Item","Quantity","Rate","Remarks"];
- const rows=entries.map(e=>[e.date||"",e.type||"",itemName(e.item),e.qty||0,e.rate||0,e.note||""]);
- const csv=[header,...rows].map(row=>
-  row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
- ).join("\n");
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+function downloadCSV(){
+ const rows=[["Date","Type","Item","Quantity","Rate","Remarks"]];
+ entries.forEach(e=>rows.push([e.date,e.type,e.item,e.qty,e.rate||0,e.note||""]));
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download="Dibiya_Farm_Report.csv";a.click();
+ a.href=url;a.download="Dibiya-Farm-Report.csv";a.click();
  URL.revokeObjectURL(url);
 }
 
-function setToday(){
- const d=new Date();
- const today=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
- ["inDate","outDate","deathDate"].forEach(id=>document.getElementById(id).value=today);
+async function logout(){
+ if(!confirm("Do you want to logout?"))return;
+ if(unsubscribeEntries)unsubscribeEntries();
+ await auth.signOut();
+ pageStack=[];
 }
 
-setupItems();
-setToday();
+setToday("entryDate");
+setToday("mortalityDate");
 </script>
 </body>
 </html>
