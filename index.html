@@ -5,247 +5,146 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dibiya Broiler Farm</title>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-
 <style>
 *{box-sizing:border-box}
-:root{--green:#087b35;--dark:#075526;--light:#eff9e9}
-body{
- margin:0;font-family:Arial,sans-serif;color:#183321;
- background:#eaf4e7 url('https://eit-wagpress-prod.s3.amazonaws.com/media/images/2024-10-Chickens-in-chicken-house.max-1200x700.jpg') center/cover fixed
-}
-body:before{content:"";position:fixed;inset:0;background:rgba(238,248,232,.76);z-index:-1}
-header{
- background:linear-gradient(120deg,rgba(0,83,34,.86),rgba(12,137,54,.72)),url('https://eit-wagpress-prod.s3.amazonaws.com/media/images/2024-10-Chickens-in-chicken-house.max-1200x700.jpg') center/cover;
- color:#fff;text-align:center;padding:30px 12px 25px
-}
-header h1{margin:0;font-size:25px;letter-spacing:.3px}
-header p{margin:12px 0 0;font-size:17px}
-.contact{
- background:#fff;color:#075b2b;margin:14px auto;padding:15px 10px;
- border-radius:18px;text-align:center;font-weight:bold;max-width:720px;
- box-shadow:0 5px 18px #0002;font-size:18px;line-height:1.6
-}
-main{max-width:760px;margin:auto;padding:10px 12px 22px}
-.card{background:rgba(255,255,255,.97);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #0002}
-h2{font-size:21px;color:#126b36;margin:0 0 16px}
-label{display:block;font-weight:600;margin-top:8px;color:#294b35}
-input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;font-size:16px}
-input,select,textarea{border:1px solid #cbd9cd;background:#fff}
-button{border:0;background:linear-gradient(135deg,#08a83e,#087735);color:white;font-weight:bold;cursor:pointer;box-shadow:0 2px 5px #0001}
-button:active{transform:scale(.99)}
-button.secondary{background:#61766a}
-button.danger{background:#c92e2e}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:linear-gradient(135deg,#e7f8e4,#d5f1d4);padding:14px 8px;border-radius:16px;text-align:center;font-size:15px;min-width:0}
-.stat strong{display:block;font-size:25px;color:#087a36;margin-top:5px}
-#home>.card:first-child{background:rgba(255,255,255,.97)}
-#home>.card:first-child h2{font-size:24px}
-#home .grid .stat:nth-child(1){background:linear-gradient(135deg,#168df0,#0864d6);color:white}
-#home .grid .stat:nth-child(1) strong{color:white}
-#home .grid .stat:nth-child(2){background:linear-gradient(135deg,#0ac34b,#078537);color:white}
-#home .grid .stat:nth-child(2) strong{color:white}
-#home .grid .stat:nth-child(3){background:linear-gradient(135deg,#ff9b16,#ed6500);color:white}
-#home .grid .stat:nth-child(3) strong{color:white}
-#home .grid .stat:nth-child(4){background:linear-gradient(135deg,#9b55f2,#6426c7);color:white}
-#home .grid .stat .strong{color:white}
-.menu-grid button{min-height:76px;font-size:16px;border-radius:15px;padding:12px 8px}
-.menu-grid button:nth-child(1){background:linear-gradient(135deg,#08b64b,#078039)}
-.menu-grid button:nth-child(2){background:linear-gradient(135deg,#168df0,#075fc9)}
-.menu-grid button:nth-child(3){background:linear-gradient(135deg,#ef3838,#bd1717)}
-.menu-grid button:nth-child(4){background:linear-gradient(135deg,#8749ed,#5722bb)}
-.menu-grid button:nth-child(5){background:linear-gradient(135deg,#ff9d18,#e76500)}
-.menu-grid button:nth-child(6){background:linear-gradient(135deg,#0aa74a,#087437)}
-.menu-grid button:nth-child(7){background:#61766a}
+body{margin:0;font-family:Arial,sans-serif;background:#eef2f5;color:#222}
+header{background:#176b3a;color:white;padding:18px;text-align:center}
+header h2{margin:0 0 5px}
+.container{max-width:1100px;margin:auto;padding:15px}
+.card{background:white;padding:15px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
+button{background:#176b3a;color:white;border:0;font-weight:bold;cursor:pointer}
+button.danger{background:#c62828}
+button.secondary{background:#455a64}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:#e6f4eb;padding:14px;border-radius:10px;text-align:center}
+.stat h3{margin:4px 0;color:#176b3a;font-size:23px}
+.stat small{font-weight:bold}
+.item{background:#fff;border-left:5px solid #176b3a;padding:12px;border-radius:9px;box-shadow:0 2px 6px #0001}
+.item h3{margin:0 0 9px}
+.item p{margin:5px 0;font-size:14px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+nav button{font-size:13px;padding:11px 4px}
+.section{display:none}
+.section.active{display:block}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}
-th{background:#e7f4e7;color:#175c30}
-.tablewrap{overflow-x:auto;border-radius:10px}
-.small{font-size:13px;color:#637067}
+th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+.tablewrap{overflow-x:auto}
 .hidden{display:none!important}
-.tips{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#e4f8d9,#f5ffe9);border:1px solid #c7e8b9;border-radius:17px;padding:12px;margin:14px 0}
-.tips img{width:88px;height:78px;object-fit:cover;border-radius:12px}
-.tips p{margin:5px 0;font-size:14px}
-footer{text-align:center;padding:20px 10px;color:#fff;background:linear-gradient(120deg,#05652b,#008a37);font-weight:bold}
-footer span{font-size:12px;font-weight:normal}
-@media(max-width:380px){
- header h1{font-size:21px}
- .card{padding:15px}
- .grid{gap:7px}
- .stat{font-size:13px}
- .stat strong{font-size:22px}
- .menu-grid button{font-size:14px}
-}
+.muted{color:#666;font-size:13px}
 </style>
 </head>
-
 <body>
 
 <header>
-<h1>🐔 DIBIYA BROILER FARM</h1>
-<p>Stock &amp; Ledger Management</p>
+<h2>Dibiya Broiler Farm</h2>
+<p>Farm Stock Management System</p>
 </header>
 
-<div class="contact">
-Dibiya Enterprises<br>
-☎ 7896530701 &nbsp; ☎ 8099874964
+<div class="container">
+
+<div class="card" id="loginBox">
+<h3>Staff Login</h3>
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMsg" class="muted"></p>
 </div>
 
-<main>
-
-<section id="login" class="card">
-<h2>🔐 Farm Login</h2>
-<label>Email Address</label>
-<input id="email" type="email" placeholder="Enter email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Enter password">
-<button onclick="login()">➡ LOGIN</button>
-<p id="loginMessage" class="small"></p>
-</section>
-
-<section id="home" class="hidden">
-<div class="card">
-<h2>Farm Dashboard</h2>
-<p id="welcome"></p>
-<div class="grid">
-<div class="stat">Total Broiler Inward<strong id="totalStock">0</strong></div>
-<div class="stat">Live Broiler Stock<strong id="balance">0</strong></div>
-<div class="stat">Mortality<strong id="homeMort">0</strong></div>
-<div class="stat">Sold<strong id="homeSold">0</strong></div>
-</div>
-</div>
+<div id="app" class="hidden">
 
 <div class="card">
-<h2>Farm Menu</h2>
-<div class="grid menu-grid">
-<button onclick="showPage('inward')">🛒 Inward Stock</button>
-<button onclick="showPage('outward')">🛒 Outward Stock / Sales</button>
-<button onclick="showPage('mortality')">☠️ Mortality Entry</button>
-<button onclick="showPage('ledger')">📒 Ledger</button>
-<button onclick="showPage('reports')">📊 Reports</button>
-<button id="staffMenu" class="hidden" onclick="showPage('staff')">👥 Staff Management</button>
+<div id="welcome"></div>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
-<div class="tips">
-<div style="font-size:30px">📢</div>
-<div><b>Farm Tips</b><p>Keep drinking water clean and provide balanced feed.</p></div>
+
+<nav>
+<button onclick="showPage('dashboard')">Dashboard</button>
+<button onclick="showPage('inward')">Inward Stock</button>
+<button onclick="showPage('outward')">Outward Stock</button>
+<button onclick="showPage('mortality')">Mortality</button>
+<button onclick="showPage('ledger')">Ledger</button>
+<button onclick="showPage('reports')">Reports</button>
+</nav>
+
+<section id="dashboard" class="section active">
+<div class="card">
+<h3>Broiler Overview</h3>
+<div class="grid">
+<div class="stat"><small>Total Inward</small><h3 id="totalIn">0</h3></div>
+<div class="stat"><small>Live Stock</small><h3 id="liveStock">0</h3></div>
+<div class="stat"><small>Mortality</small><h3 id="totalDeath">0</h3></div>
+<div class="stat"><small>Total Sold</small><h3 id="totalSold">0</h3></div>
 </div>
 </div>
+
+<div class="card">
+<h3>Item-wise Stock</h3>
+<div class="grid" id="itemCards"></div>
+</div>
 </section>
 
-<section id="inward" class="card hidden">
-<h2>📥 Inward Stock / Purchase</h2>
-<label>Item / Stock Name</label>
-<input id="inItem" placeholder="Example: Broiler, Broiler Chicks, Feed">
-<label>Quantity</label>
-<input id="inQty" type="number" min="0.01" step="any">
-<label>Rate per Unit (₹)</label>
-<input id="inRate" type="number" min="0" step="any">
-<label>Date</label>
-<input id="inDate" type="date">
-<label>Batch / Shed (optional)</label>
-<input id="inBatch" placeholder="Example: Batch 1">
-<label>Details</label>
-<input id="inNote" placeholder="Supplier / Details">
-<button onclick="saveEntry('Inward')">Save Inward Entry</button>
-<button class="secondary" onclick="showPage('home')">Back</button>
+<section id="inward" class="section">
+<div class="card">
+<h3>Inward Stock Entry</h3>
+<input type="date" id="inDate">
+<select id="inItem"></select>
+<input type="number" id="inQty" placeholder="Quantity" min="1">
+<input type="number" id="inRate" placeholder="Rate (optional)" min="0">
+<input id="inNote" placeholder="Remarks">
+<button onclick="saveEntry('Inward')">Save Inward</button>
+</div>
 </section>
 
-<section id="outward" class="card hidden">
-<h2>📤 Outward Stock / Sales</h2>
-<label>Item / Stock Name</label>
-<input id="outItem" placeholder="Example: Broiler, Broiler Chicks, Feed">
-<label>Quantity</label>
-<input id="outQty" type="number" min="0.01" step="any">
-<label>Rate per Unit (₹)</label>
-<input id="outRate" type="number" min="0" step="any">
-<label>Date</label>
-<input id="outDate" type="date">
-<label>Batch / Shed (optional)</label>
-<input id="outBatch" placeholder="Example: Batch 1">
-<label>Details</label>
-<input id="outNote" placeholder="Customer / Details">
-<button onclick="saveEntry('Outward')">Save Outward Entry</button>
-<button class="secondary" onclick="showPage('home')">Back</button>
+<section id="outward" class="section">
+<div class="card">
+<h3>Outward Stock Entry</h3>
+<input type="date" id="outDate">
+<select id="outItem"></select>
+<input type="number" id="outQty" placeholder="Quantity" min="1">
+<input type="number" id="outRate" placeholder="Rate (optional)" min="0">
+<input id="outNote" placeholder="Customer / Remarks">
+<button onclick="saveEntry('Outward')">Save Outward</button>
+</div>
 </section>
 
-<section id="mortality" class="card hidden">
-<h2>☠️ Broiler Mortality Entry</h2>
-<label>Date</label>
-<input id="mortDate" type="date">
-<label>Batch / Shed</label>
-<input id="mortBatch" placeholder="Example: Batch 1">
-<label>Number of Broilers Died</label>
-<input id="mortQty" type="number" min="1" step="1" placeholder="Enter number">
-<label>Cause of Death</label>
-<select id="mortCause">
-<option value="">Select cause</option>
-<option>Disease</option>
-<option>Weakness</option>
-<option>Heat / Weather</option>
-<option>Accident</option>
-<option>Unknown</option>
-<option>Other</option>
-</select>
-<label>Remarks (optional)</label>
-<textarea id="mortNote" rows="2" placeholder="Additional details"></textarea>
-<button onclick="saveMortality()">Save Mortality Entry</button>
-<button class="secondary" onclick="showPage('home')">Back</button>
+<section id="mortality" class="section">
+<div class="card">
+<h3>Broiler Mortality Entry</h3>
+<input type="date" id="deathDate">
+<input type="number" id="deathQty" placeholder="Number of deaths" min="1">
+<input id="deathNote" placeholder="Remarks">
+<button onclick="saveMortality()">Save Mortality</button>
+</div>
 </section>
 
-<section id="ledger" class="card hidden">
-<h2>📒 Stock Ledger</h2>
+<section id="ledger" class="section">
+<div class="card">
+<h3>Stock Ledger</h3>
 <div class="tablewrap">
 <table>
-<thead>
-<tr><th>Date</th><th>Type</th><th>Item</th><th>Batch</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Action</th></tr>
-</thead>
+<thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Rate</th><th>Remarks</th><th>Action</th></tr></thead>
 <tbody id="ledgerRows"></tbody>
 </table>
 </div>
-<button class="secondary" onclick="showPage('home')">Back</button>
+</div>
 </section>
 
-<section id="reports" class="card hidden">
-<h2>📊 Reports</h2>
-<div class="grid">
-<div class="stat">Total Broiler Inward<strong id="totalIn">0</strong></div>
-<div class="stat">Total Broiler Sold<strong id="totalOut">0</strong></div>
-<div class="stat">Total Mortality<strong id="totalMort">0</strong></div>
-<div class="stat">Live Broiler Stock<strong id="reportBalance">0</strong></div>
-<div class="stat">Purchase Value<strong id="purchaseValue">₹0</strong></div>
-<div class="stat">Sales Value<strong id="salesValue">₹0</strong></div>
-</div>
+<section id="reports" class="section">
+<div class="card">
+<h3>Reports</h3>
+<div id="reportSummary"></div>
 <button onclick="exportCSV()">Download CSV Report</button>
-<button class="secondary" onclick="showPage('home')">Back</button>
-</section>
-
-<section id="staff" class="card hidden">
-<h2>👥 Staff Management</h2>
-<p class="small">Registered Firebase users and their roles.</p>
-<div class="tablewrap">
-<table>
-<thead><tr><th>User ID</th><th>Role</th></tr></thead>
-<tbody id="staffRows"></tbody>
-</table>
 </div>
-<p class="small">To add a staff member, first create their Email/Password account in Firebase Authentication. Then create a User document using their exact UID and set role to staff.</p>
-<button class="secondary" onclick="showPage('home')">Back</button>
 </section>
 
-</main>
-
-<footer>
-Dibiya Broiler Farm<br>
-<span>Healthy Birds · Healthy Business | Powered by Dibiya Enterprises</span>
-</footer>
+</div>
+</div>
 
 <script>
-
-// FIREBASE CONFIGURATION
 firebase.initializeApp({
  apiKey:"AIzaSyBJTv_O67FEJRHQgefoLR1K19h1gvvniu8",
  authDomain:"dd-enterprises-52641.firebaseapp.com",
@@ -258,521 +157,237 @@ firebase.initializeApp({
 const auth=firebase.auth();
 const db=firebase.firestore();
 
+const ITEMS=[
+"Broiler",
+"Broiler Chicks",
+"Feed",
+"Medicine",
+"Swimming Duck",
+"Pig",
+"Cow",
+"Goat",
+"Kroiler"
+];
+
 let currentUser=null;
-let currentRole=null;
-let farmEntries=[];
+let userRole="staff";
+let entries=[];
 let unsubscribe=null;
-let currentPage="login";
 
-// LOGIN MESSAGE
-function message(t){
- document.getElementById("loginMessage").textContent=t;
+function setupItems(){
+const options=ITEMS.map(x=>`<option value="${x}">${x}</option>`).join("");
+document.getElementById("inItem").innerHTML=options;
+document.getElementById("outItem").innerHTML=options;
 }
 
-// BROILER CHECK
-function isBroiler(item){
- return /broiler|chick/i.test(String(item||""));
+function showPage(id){
+document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
 }
 
-// LIVE BROILER STOCK
-function liveBroilerStock(){
- return farmEntries.reduce((n,e)=>{
-  if(!isBroiler(e.item))return n;
-  const q=Number(e.qty)||0;
-  if(e.type==="Inward")return n+q;
-  if(e.type==="Outward"||e.type==="Mortality")return n-q;
-  return n;
- },0);
+function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(!email||!password){alert("Enter email and password");return;}
+document.getElementById("loginMsg").innerText="Logging in...";
+auth.signInWithEmailAndPassword(email,password)
+.catch(e=>document.getElementById("loginMsg").innerText=e.message);
 }
 
-// LOGIN
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+function logout(){auth.signOut();}
 
- if(!email||!password){
-  message("Enter email and password.");
-  return;
- }
-
- message("Logging in...");
-
- try{
-  const result=await auth.signInWithEmailAndPassword(email,password);
-  currentUser=result.user;
-
-  const userDoc=await db.collection("User").doc(currentUser.uid).get();
-
-  if(!userDoc.exists){
-   await auth.signOut();
-   currentUser=null;
-   message("User document not found. Check the User collection and UID.");
-   return;
-  }
-
-  currentRole=userDoc.data().role;
-
-  if(currentRole!=="admin"&&currentRole!=="staff"){
-   await auth.signOut();
-   currentUser=null;
-   message("Role not valid. Set role as admin or staff.");
-   return;
-  }
-
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("home").classList.remove("hidden");
-
-  document.getElementById("welcome").textContent=
-   "Welcome! Role: "+currentRole.toUpperCase();
-
-  if(currentRole==="admin"){
-   document.getElementById("staffMenu").classList.remove("hidden");
-  }
-
-  // LOGIN SUCCEEDED: SET DASHBOARD AS THE STARTING PAGE
-  history.replaceState({farmPage:"home"},"","#home");
-  showPage("home",true);
-
-  listenEntries();
-
- }catch(error){
-  message("Login Error: "+error.message);
- }
+auth.onAuthStateChanged(async user=>{
+if(unsubscribe){unsubscribe();unsubscribe=null;}
+if(!user){
+currentUser=null;
+document.getElementById("loginBox").classList.remove("hidden");
+document.getElementById("app").classList.add("hidden");
+return;
 }
-
-// PAGE NAVIGATION
-function showPage(page,fromPop=false){
-
- const pages=[
-  "home","inward","outward",
-  "mortality","ledger","reports","staff"
- ];
-
- if(!pages.includes(page))return;
-
- pages.forEach(p=>{
-  document.getElementById(p).classList.add("hidden");
- });
-
- document.getElementById(page).classList.remove("hidden");
-
- if(page==="staff"&&currentRole==="admin"){
-  loadStaff();
- }
-
- currentPage=page;
-
- // Every menu gets its own browser history entry.
- // Dashboard replaces the current entry.
- if(!fromPop){
-  if(page==="home"){
-   history.replaceState({farmPage:"home"},"","#home");
-  }else{
-   history.pushState({farmPage:page},"","#"+page);
-  }
- }
-
- window.scrollTo(0,0);
+currentUser=user;
+try{
+const userDoc=await db.collection("User").doc(user.uid).get();
+userRole=userDoc.exists?(userDoc.data().role||"staff"):"staff";
+document.getElementById("welcome").innerText=
+"Logged in: "+user.email+" | Role: "+userRole;
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+startListener();
+}catch(e){
+alert("User profile error: "+e.message);
 }
-
-// ANDROID / BROWSER BACK BUTTON FIX
-window.addEventListener("popstate",function(event){
-
- if(!currentUser)return;
-
- // If any inner page is open, return to Dashboard.
- if(currentPage!=="home"){
-  showPage("home",true);
-  history.replaceState({farmPage:"home"},"","#home");
- }else{
-  // Keep Dashboard as the active page.
-  history.pushState({farmPage:"home"},"","#home");
- }
 });
 
-// LOGOUT
-function logout(){
-
- if(unsubscribe){
-  unsubscribe();
-  unsubscribe=null;
- }
-
- auth.signOut().then(()=>{
-
-  currentUser=null;
-  currentRole=null;
-  farmEntries=[];
-  currentPage="login";
-
-  document.getElementById("home").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("staffMenu").classList.add("hidden");
-
-  message("Logged out.");
-  window.scrollTo(0,0);
-
-  // Clear logged-in page history.
-  history.replaceState({farmPage:"login"},"",location.pathname);
-
- }).catch(error=>{
-  alert("Logout Error: "+error.message);
- });
+function startListener(){
+unsubscribe=db.collection("farmEntries").onSnapshot(snapshot=>{
+entries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+renderAll();
+},error=>alert("Database error: "+error.message));
 }
 
-// LISTEN TO FIRESTORE ENTRIES
-function listenEntries(){
-
- if(unsubscribe)unsubscribe();
-
- unsubscribe=db.collection("farmEntries").onSnapshot(snapshot=>{
-
-  farmEntries=snapshot.docs.map(doc=>({
-   id:doc.id,
-   ...doc.data()
-  }));
-
-  farmEntries.sort((a,b)=>
-   (b.date||"").localeCompare(a.date||"")
-  );
-
-  render();
-
- },error=>{
-  alert("Database Error: "+error.message);
- });
+function itemName(name){
+const n=String(name||"").trim().toLowerCase();
+if(n==="broiler")return "Broiler";
+if(n==="broiler chick"||n==="broiler chicks"||n==="chick"||n==="chicks")return "Broiler Chicks";
+if(n==="feed")return "Feed";
+if(n==="medicine"||n==="medicin"||n==="vaccine")return "Medicine";
+if(n==="swimming duck"||n==="duck"||n==="ducks")return "Swimming Duck";
+if(n==="pig"||n==="gahori"||n==="gahory")return "Pig";
+if(n==="cow"||n==="goru"||n==="cattle")return "Cow";
+if(n==="goat"||n==="sagoli")return "Goat";
+if(n==="kroiler"||n==="koiler")return "Kroiler";
+return String(name||"").trim();
 }
 
-// SAVE INWARD / OUTWARD
+function totals(item){
+const matching=entries.filter(e=>itemName(e.item)===item);
+const inward=matching.filter(e=>e.type==="Inward").reduce((s,e)=>s+Number(e.qty||0),0);
+const outward=matching.filter(e=>e.type==="Outward").reduce((s,e)=>s+Number(e.qty||0),0);
+const death=item==="Broiler"?matching.filter(e=>e.type==="Mortality").reduce((s,e)=>s+Number(e.qty||0),0):0;
+return {inward,outward,death,stock:inward-outward-death};
+}
+
+function renderAll(){
+renderDashboard();
+renderLedger();
+renderReports();
+}
+
+function renderDashboard(){
+const b=totals("Broiler");
+document.getElementById("totalIn").innerText=b.inward;
+document.getElementById("liveStock").innerText=b.stock;
+document.getElementById("totalDeath").innerText=b.death;
+document.getElementById("totalSold").innerText=b.outward;
+
+document.getElementById("itemCards").innerHTML=ITEMS.map(item=>{
+const t=totals(item);
+return `<div class="item">
+<h3>${item}</h3>
+<p>Total Inward: <b>${t.inward}</b></p>
+<p>Total Outward: <b>${t.outward}</b></p>
+<p>Current Stock: <b>${t.stock}</b></p>
+${item==="Broiler"?`<p>Mortality: <b>${t.death}</b></p>`:""}
+</div>`;
+}).join("");
+}
+
 async function saveEntry(type){
+const isIn=type==="Inward";
+const date=document.getElementById(isIn?"inDate":"outDate").value;
+const item=document.getElementById(isIn?"inItem":"outItem").value;
+const qty=Number(document.getElementById(isIn?"inQty":"outQty").value);
+const rate=Number(document.getElementById(isIn?"inRate":"outRate").value||0);
+const note=document.getElementById(isIn?"inNote":"outNote").value.trim();
 
- const prefix=type==="Inward"?"in":"out";
-
- const item=document.getElementById(prefix+"Item").value.trim();
- const qty=Number(document.getElementById(prefix+"Qty").value);
- const rate=Number(document.getElementById(prefix+"Rate").value);
- const date=document.getElementById(prefix+"Date").value;
- const batch=document.getElementById(prefix+"Batch").value.trim();
- const note=document.getElementById(prefix+"Note").value.trim();
-
- if(!item||!qty||qty<=0||rate<0||!date){
-  alert("Please enter item, quantity, rate and date.");
-  return;
- }
-
- const available=farmEntries
-  .filter(e=>(e.item||"").toLowerCase()===item.toLowerCase())
-  .reduce((sum,e)=>
-   sum+(e.type==="Inward"?Number(e.qty):
-   ((e.type==="Outward"||e.type==="Mortality")?-Number(e.qty):0)),0
-  );
-
- if(type==="Outward"&&qty>available){
-  alert("Not enough stock for this item. Available: "+available);
-  return;
- }
-
- try{
-
-  await db.collection("farmEntries").add({
-   type,
-   item,
-   qty,
-   rate,
-   amount:qty*rate,
-   date,
-   batch,
-   note,
-   createdBy:currentUser.uid,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-
-  ["Item","Qty","Rate","Batch","Note"].forEach(x=>{
-   document.getElementById(prefix+x).value="";
-  });
-
-  alert(type+" entry saved successfully.");
-  showPage("home");
-
- }catch(error){
-  alert("Save Error: "+error.message);
- }
+if(!date||!item||!Number.isFinite(qty)||qty<=0){
+alert("Enter a valid date, item and quantity.");
+return;
 }
 
-// SAVE MORTALITY
-async function saveMortality(){
-
- const date=document.getElementById("mortDate").value;
- const batch=document.getElementById("mortBatch").value.trim();
- const qty=Number(document.getElementById("mortQty").value);
- const cause=document.getElementById("mortCause").value;
- const note=document.getElementById("mortNote").value.trim();
-
- if(!date||!batch||!Number.isInteger(qty)||qty<=0||!cause){
-  alert("Please enter date, batch, valid quantity and cause.");
-  return;
- }
-
- const available=farmEntries
-  .filter(e=>isBroiler(e.item)&&
-   (!e.batch||e.batch.toLowerCase()===batch.toLowerCase()))
-  .reduce((n,e)=>
-   n+(e.type==="Inward"?Number(e.qty):
-   ((e.type==="Outward"||e.type==="Mortality")?-Number(e.qty):0)),0
-  );
-
- if(qty>available){
-  alert("Not enough Broiler stock in this batch. Available: "+available);
-  return;
- }
-
- try{
-
-  await db.collection("farmEntries").add({
-   type:"Mortality",
-   item:"Broiler",
-   qty,
-   rate:0,
-   amount:0,
-   date,
-   batch,
-   cause,
-   note,
-   createdBy:currentUser.uid,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-
-  document.getElementById("mortQty").value="";
-  document.getElementById("mortNote").value="";
-
-  alert("Mortality entry saved. Broiler stock reduced automatically.");
-  showPage("home");
-
- }catch(error){
-  alert("Save Error: "+error.message);
- }
+if(type==="Outward"){
+const available=totals(item).stock;
+if(qty>available){
+alert("Insufficient stock. Available stock: "+available);
+return;
+}
 }
 
-// RENDER LEDGER AND REPORTS
-function render(){
-
- const rows=document.getElementById("ledgerRows");
- rows.innerHTML="";
-
- let inward=0,outward=0,mort=0,purchase=0,sales=0;
-
- farmEntries.forEach(e=>{
-
-  const q=Number(e.qty)||0;
-  const amount=Number(e.amount)||0;
-
-  if(e.type==="Inward"){
-   if(isBroiler(e.item))inward+=q;
-   purchase+=amount;
-  }
-
-  if(e.type==="Outward"){
-   if(isBroiler(e.item))outward+=q;
-   sales+=amount;
-  }
-
-  if(e.type==="Mortality")mort+=q;
-
-  const tr=document.createElement("tr");
-
-  [
-   e.date||"",
-   e.type||"",
-   e.item||"",
-   e.batch||"",
-   q,
-   e.rate||0,
-   "₹"+amount.toFixed(2)
-  ].forEach(v=>{
-   const td=document.createElement("td");
-   td.textContent=v;
-   tr.appendChild(td);
-  });
-
-  const action=document.createElement("td");
-
-  if(currentRole==="admin"){
-
-   const del=document.createElement("button");
-   del.textContent="Delete";
-   del.className="danger";
-   del.style.padding="7px";
-   del.onclick=()=>deleteEntry(e.id);
-   action.appendChild(del);
-
-   const edit=document.createElement("button");
-   edit.textContent="Edit";
-   edit.className="secondary";
-   edit.style.padding="7px";
-   edit.onclick=()=>editEntry(e);
-   action.appendChild(edit);
-
-  }else{
-   action.textContent="View only";
-  }
-
-  tr.appendChild(action);
-  rows.appendChild(tr);
- });
-
- const live=liveBroilerStock();
-
- document.getElementById("balance").textContent=live;
- document.getElementById("totalStock").textContent=inward;
- document.getElementById("homeMort").textContent=mort;
- document.getElementById("homeSold").textContent=outward;
-
- document.getElementById("totalIn").textContent=inward;
- document.getElementById("totalOut").textContent=outward;
- document.getElementById("totalMort").textContent=mort;
- document.getElementById("reportBalance").textContent=live;
-
- document.getElementById("purchaseValue").textContent="₹"+purchase.toFixed(2);
- document.getElementById("salesValue").textContent="₹"+sales.toFixed(2);
-}
-
-// DELETE ENTRY
-async function deleteEntry(id){
-
- if(currentRole!=="admin")return;
- if(!confirm("Delete this entry?"))return;
-
- try{
-  await db.collection("farmEntries").doc(id).delete();
- }catch(error){
-  alert(error.message);
- }
-}
-
-// EDIT ENTRY
-async function editEntry(e){
-
- if(currentRole!=="admin")return;
-
- const qty=prompt("New quantity:",e.qty);
- if(qty===null)return;
-
- const rate=prompt("New rate:",e.rate||0);
- if(rate===null)return;
-
- if(
-  Number(qty)<=0||
-  Number(rate)<0||
-  !Number.isFinite(Number(qty))||
-  !Number.isFinite(Number(rate))
- ){
-  alert("Invalid quantity or rate.");
-  return;
- }
-
- try{
-
-  await db.collection("farmEntries").doc(e.id).update({
-   qty:Number(qty),
-   rate:Number(rate),
-   amount:Number(qty)*Number(rate)
-  });
-
-  alert("Entry updated.");
-
- }catch(error){
-  alert(error.message);
- }
-}
-
-// STAFF MANAGEMENT
-async function loadStaff(){
-
- const body=document.getElementById("staffRows");
- body.innerHTML="";
-
- try{
-
-  const snapshot=await db.collection("User").get();
-
-  snapshot.forEach(doc=>{
-
-   const tr=document.createElement("tr");
-   const uid=document.createElement("td");
-   const role=document.createElement("td");
-
-   uid.textContent=doc.id;
-   role.textContent=doc.data().role||"Not set";
-
-   tr.append(uid,role);
-   body.appendChild(tr);
-  });
-
- }catch(error){
-  body.textContent="Unable to load users: "+error.message;
- }
-}
-
-// CSV REPORT
-function exportCSV(){
-
- if(!farmEntries.length){
-  alert("No entries to export.");
-  return;
- }
-
- const data=[[
-  "Date","Type","Item","Batch","Quantity",
-  "Rate","Amount","Cause","Details"
- ]];
-
- farmEntries.forEach(e=>data.push([
-  e.date,
-  e.type,
-  e.item,
-  e.batch||"",
-  e.qty,
-  e.rate,
-  e.amount,
-  e.cause||"",
-  e.note||""
- ]));
-
- const csv=data.map(row=>
-  row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
- ).join("\n");
-
- const blob=new Blob(["\uFEFF"+csv],{
-  type:"text/csv;charset=utf-8;"
- });
-
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
-
- a.href=url;
- a.download="Dibiya-Broiler-Farm-Report.csv";
- a.click();
-
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-// LOCAL DATE
-function localDateString(){
-
- const d=new Date();
- const year=d.getFullYear();
- const month=String(d.getMonth()+1).padStart(2,"0");
- const day=String(d.getDate()).padStart(2,"0");
-
- return `${year}-${month}-${day}`;
-}
-
-const today=localDateString();
-
-["inDate","outDate","mortDate"].forEach(id=>{
- document.getElementById(id).value=today;
+try{
+await db.collection("farmEntries").add({
+type,item:itemName(item),qty,rate,note,date,
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+createdBy:currentUser.uid,
+createdByEmail:currentUser.email
 });
+document.getElementById(isIn?"inQty":"outQty").value="";
+document.getElementById(isIn?"inRate":"outRate").value="";
+document.getElementById(isIn?"inNote":"outNote").value="";
+alert(type+" entry saved successfully.");
+}catch(e){alert("Save failed: "+e.message);}
+}
 
+async function saveMortality(){
+const date=document.getElementById("deathDate").value;
+const qty=Number(document.getElementById("deathQty").value);
+const note=document.getElementById("deathNote").value.trim();
+if(!date||!Number.isFinite(qty)||qty<=0){
+alert("Enter a valid date and quantity.");
+return;
+}
+if(qty>totals("Broiler").stock){
+alert("Mortality quantity cannot exceed live Broiler stock.");
+return;
+}
+try{
+await db.collection("farmEntries").add({
+type:"Mortality",item:"Broiler",qty,rate:0,note,date,
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+createdBy:currentUser.uid,
+createdByEmail:currentUser.email
+});
+document.getElementById("deathQty").value="";
+document.getElementById("deathNote").value="";
+alert("Mortality entry saved.");
+}catch(e){alert("Save failed: "+e.message);}
+}
+
+async function deleteEntry(id){
+if(userRole!=="admin"){alert("Only admin can delete entries.");return;}
+if(!confirm("Are you sure you want to delete this entry?"))return;
+try{await db.collection("farmEntries").doc(id).delete();}
+catch(e){alert("Delete failed: "+e.message);}
+}
+
+function renderLedger(){
+const rows=[...entries].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+document.getElementById("ledgerRows").innerHTML=rows.map(e=>`
+<tr>
+<td>${e.date||""}</td>
+<td>${e.type||""}</td>
+<td>${itemName(e.item)}</td>
+<td>${e.qty||0}</td>
+<td>${e.rate||0}</td>
+<td>${e.note||""}</td>
+<td>${userRole==="admin"?`<button class="danger" onclick="deleteEntry('${e.id}')">Delete</button>`:"View"}</td>
+</tr>`).join("");
+}
+
+function renderReports(){
+const html=ITEMS.map(item=>{
+const t=totals(item);
+return `<p><b>${item}</b> — Inward: ${t.inward}, Outward: ${t.outward}, Current Stock: ${t.stock}</p>`;
+}).join("");
+document.getElementById("reportSummary").innerHTML=html;
+}
+
+function exportCSV(){
+const header=["Date","Type","Item","Quantity","Rate","Remarks"];
+const rows=entries.map(e=>[
+e.date||"",e.type||"",itemName(e.item),e.qty||0,e.rate||0,e.note||""
+]);
+const csv=[header,...rows].map(row=>
+row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
+).join("\n");
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="Dibiya_Farm_Report.csv";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function setToday(){
+const today=new Date();
+const local=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+["inDate","outDate","deathDate"].forEach(id=>{
+document.getElementById(id).value=local;
+});
+}
+
+setupItems();
+setToday();
 </script>
 </body>
 </html>
