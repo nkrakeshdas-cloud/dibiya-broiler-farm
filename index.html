@@ -5,44 +5,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dibiya Broiler Farm</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#edf3eb;color:#203027}
-header{background:linear-gradient(#123d25bb,#123d25bb),url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1400');background-size:cover;background-position:center;color:white;text-align:center;padding:30px 12px}
-header h1{font-size:25px}
-.contact{background:white;color:#174b2c;padding:12px;border-radius:12px;font-weight:bold}
-.contact a{color:#174b2c;text-decoration:none;margin:5px}
-main{max-width:700px;margin:auto;padding:14px}
+body{margin:0;font-family:Arial;background:#edf3eb;color:#203020}
+header{background:linear-gradient(120deg,#123d2b,#267744);color:white;text-align:center;padding:22px 10px}
+header h1{margin:0;font-size:25px}
+.contact{background:white;color:#174b2b;margin:14px;padding:14px;border-radius:12px;text-align:center;font-weight:bold}
+main{max-width:750px;margin:auto;padding:12px}
 .card{background:white;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
-h2{color:#21683b;font-size:20px}
-button{border:0;border-radius:10px;background:#267744;color:white;font-weight:bold;padding:13px;font-size:15px;margin:4px}
-input{width:100%;padding:13px;border:1px solid #ccd6cc;border-radius:9px;margin:7px 0 14px;font-size:16px}
-label{font-weight:bold}
-.hidden{display:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu button{width:100%;min-height:85px}
-.stat{background:#e6f3e8;padding:15px;border-radius:10px;text-align:center}
-.stat strong{display:block;font-size:24px;color:#176638}
-.tablewrap{overflow-x:auto}
+h2{font-size:19px;color:#21683b;margin-top:0}
+input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:16px}
+input,select,textarea{border:1px solid #bbb}
+button{border:0;background:#267744;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#526b5a}
+button.danger{background:#b83232}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#eaf6e8;padding:14px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#176638}
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
-.danger{background:#b83232}
-.back{background:#59685d}
+th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+.tablewrap{overflow-x:auto}
 .small{font-size:13px;color:#637067}
+.hidden{display:none}
 footer{text-align:center;padding:20px;color:#657568}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>🐔 DIBIYA BROILER FARM</h1>
 <p>Stock & Ledger Management</p>
+</header>
+
 <div class="contact">
 Dibiya Enterprises<br>
-<a href="tel:7896530701">☎ 7896530701</a>
-<a href="tel:8099874964">☎ 8099874964</a>
+☎ 7896530701 &nbsp; ☎ 8099874964
 </div>
-</header>
 
 <main>
 
@@ -52,11 +56,12 @@ Dibiya Enterprises<br>
 <input id="email" type="email" placeholder="Enter email">
 <label>Password</label>
 <input id="password" type="password" placeholder="Enter password">
-<button style="width:100%" onclick="login()">LOGIN</button>
+<button onclick="login()">LOGIN</button>
 <p id="loginMessage" class="small"></p>
 </section>
 
 <section id="home" class="hidden">
+
 <div class="card">
 <h2>Farm Dashboard</h2>
 <p id="welcome"></p>
@@ -68,73 +73,91 @@ Dibiya Enterprises<br>
 
 <div class="card">
 <h2>Farm Menu</h2>
-<div class="menu grid">
-<button onclick="showPage('inward')">📥<br>Inward Stock</button>
-<button onclick="showPage('outward')">📤<br>Outward Stock</button>
-<button onclick="showPage('ledger')">📒<br>Ledger</button>
-<button onclick="showPage('reports')">📊<br>Reports</button>
-<button id="adminMenu" class="hidden" onclick="showPage('staff')">👥<br>Staff Management</button>
-<button onclick="logout()">🚪<br>Logout</button>
+<div class="grid">
+<button onclick="showPage('inward')">📥 Inward Stock</button>
+<button onclick="showPage('outward')">📤 Outward Stock</button>
+<button onclick="showPage('ledger')">📒 Ledger</button>
+<button onclick="showPage('reports')">📊 Reports</button>
+<button id="staffMenu" class="hidden" onclick="showPage('staff')">👥 Staff Management</button>
+<button class="secondary" onclick="logout()">Logout</button>
 </div>
 </div>
+
+<section id="inward" class="card hidden">
+<h2>📥 Inward Stock / Purchase</h2>
+<label>Item / Stock Name</label>
+<input id="inItem" placeholder="Example: Broiler Chicks, Feed">
+<label>Quantity</label>
+<input id="inQty" type="number" min="0.01" step="any">
+<label>Rate per Unit (₹)</label>
+<input id="inRate" type="number" min="0" step="any">
+<label>Date</label>
+<input id="inDate" type="date">
+<label>Details</label>
+<input id="inNote" placeholder="Supplier / Details">
+<button onclick="saveEntry('Inward')">Save Inward Entry</button>
+<button class="secondary" onclick="showPage('home')">Back</button>
 </section>
 
-<section id="inward" class="hidden card">
-<button class="back" onclick="showPage('home')">← Back</button>
-<h2>📥 Inward Stock</h2>
-<label>Date</label><input type="date" id="indate">
-<label>Item / Description</label><input id="indesc" placeholder="Chicks / Feed">
-<label>Quantity</label><input type="number" id="inqty">
-<label>Rate (₹)</label><input type="number" id="inrate">
-<button onclick="addEntry('in')">Save Inward Stock</button>
+<section id="outward" class="card hidden">
+<h2>📤 Outward Stock / Sales</h2>
+<label>Item / Stock Name</label>
+<input id="outItem" placeholder="Example: Broiler Chicks, Feed">
+<label>Quantity</label>
+<input id="outQty" type="number" min="0.01" step="any">
+<label>Rate per Unit (₹)</label>
+<input id="outRate" type="number" min="0" step="any">
+<label>Date</label>
+<input id="outDate" type="date">
+<label>Details</label>
+<input id="outNote" placeholder="Customer / Details">
+<button onclick="saveEntry('Outward')">Save Outward Entry</button>
+<button class="secondary" onclick="showPage('home')">Back</button>
 </section>
 
-<section id="outward" class="hidden card">
-<button class="back" onclick="showPage('home')">← Back</button>
-<h2>📤 Outward Stock</h2>
-<label>Date</label><input type="date" id="outdate">
-<label>Item / Description</label><input id="outdesc" placeholder="Sales / Feed Used">
-<label>Quantity</label><input type="number" id="outqty">
-<label>Rate (₹)</label><input type="number" id="outrate">
-<button onclick="addEntry('out')">Save Outward Stock</button>
-</section>
-
-<section id="ledger" class="hidden card">
-<button class="back" onclick="showPage('home')">← Back</button>
-<h2>📒 Farm Ledger</h2>
-<button onclick="exportCSV()">Download CSV Report</button>
+<section id="ledger" class="card hidden">
+<h2>📒 Stock Ledger</h2>
 <div class="tablewrap">
 <table>
-<thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Amount</th><th>Action</th></tr></thead>
+<thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Action</th></tr></thead>
 <tbody id="ledgerRows"></tbody>
 </table>
 </div>
+<button class="secondary" onclick="showPage('home')">Back</button>
 </section>
 
-<section id="reports" class="hidden card">
-<button class="back" onclick="showPage('home')">← Back</button>
-<h2>📊 Stock Reports</h2>
+<section id="reports" class="card hidden">
+<h2>📊 Reports</h2>
 <div class="grid">
-<div class="stat">Total Inward<strong id="reportIn">0</strong></div>
-<div class="stat">Total Outward<strong id="reportOut">0</strong></div>
-<div class="stat">Current Balance<strong id="reportBal">0</strong></div>
-<div class="stat">Total Entries<strong id="reportEntries">0</strong></div>
+<div class="stat">Total Inward<strong id="totalIn">0</strong></div>
+<div class="stat">Total Outward<strong id="totalOut">0</strong></div>
+<div class="stat">Purchase Value<strong id="purchaseValue">₹0</strong></div>
+<div class="stat">Sales Value<strong id="salesValue">₹0</strong></div>
 </div>
+<button onclick="exportCSV()">Download CSV Report</button>
+<button class="secondary" onclick="showPage('home')">Back</button>
 </section>
 
-<section id="staff" class="hidden card">
-<button class="back" onclick="showPage('home')">← Back</button>
+<section id="staff" class="card hidden">
 <h2>👥 Staff Management</h2>
-<p>Staff account যোগ কৰিবলৈ Firebase Authentication-ত Email আৰু Password-ৰে User বনাব। তাৰ পিছত User Collection-ত UID-ৰ Document বনাই role = staff দিব।</p>
+<p class="small">Registered Firebase users and their roles.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>User ID</th><th>Role</th></tr></thead>
+<tbody id="staffRows"></tbody>
+</table>
+</div>
+<p class="small">To add a staff member, first create their Email/Password account in Firebase Authentication. Then create a User document using their exact UID and set role to staff.</p>
+<button class="secondary" onclick="showPage('home')">Back</button>
 </section>
 
+</section>
 </main>
 
-<footer>Dibiya Broiler Farm<br>Healthy Birds · Healthy Business</footer>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<footer>
+Dibiya Broiler Farm<br>
+Healthy Birds · Healthy Business
+</footer>
 
 <script>
 firebase.initializeApp({
@@ -148,135 +171,254 @@ appId:"1:613458448820:web:4255833ae1d965c8a4a2e1"
 
 const auth=firebase.auth();
 const db=firebase.firestore();
-let currentRole="";
-let data=[];
+
+let currentUser=null;
+let currentRole=null;
+let farmEntries=[];
 let unsubscribe=null;
 
-function showPage(page){
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
-document.getElementById(page).classList.remove("hidden");
-render();
-window.scrollTo(0,0);
+function message(text){
+document.getElementById("loginMessage").textContent=text;
 }
 
 async function login(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
-const msg=document.getElementById("loginMessage");
-if(!email||!password){msg.textContent="Email আৰু Password দিয়ক";return;}
-msg.textContent="Logging in...";
-try{
-await auth.signInWithEmailAndPassword(email,password);
-}catch(e){
-msg.textContent="Login Error: "+e.message;
+if(!email || !password){
+message("Enter email and password.");
+return;
 }
+message("Logging in...");
+try{
+const result=await auth.signInWithEmailAndPassword(email,password);
+currentUser=result.user;
+
+const userDoc=await db.collection("User").doc(currentUser.uid).get();
+
+if(!userDoc.exists){
+await auth.signOut();
+currentUser=null;
+message("User document not found. Check the User collection and UID.");
+return;
 }
 
-auth.onAuthStateChanged(async user=>{
-if(unsubscribe){unsubscribe();unsubscribe=null;}
-if(!user){
-currentRole="";
-showPage("login");
-return;
-}
-try{
-const doc=await db.collection("User").doc(user.uid).get();
-if(!doc.exists){
+currentRole=userDoc.data().role;
+
+if(currentRole!=="admin" && currentRole!=="staff"){
 await auth.signOut();
-alert("আপোনাৰ Role পোৱা নগ'ল। Admin-ৰ সৈতে যোগাযোগ কৰক।");
+currentUser=null;
+message("Role not valid. Set role as admin or staff.");
 return;
 }
-currentRole=doc.data().role;
-if(currentRole!=="admin"&&currentRole!=="staff"){
-await auth.signOut();
-alert("Invalid user role");
-return;
-}
+
+document.getElementById("login").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
 document.getElementById("welcome").textContent=
-(currentRole==="admin"?"ADMIN LOGIN":"STAFF LOGIN")+" — "+user.email;
-document.getElementById("adminMenu").classList.toggle("hidden",currentRole!=="admin");
-showPage("home");
-unsubscribe=db.collection("farmEntries").orderBy("createdAt","desc")
-.onSnapshot(snap=>{
-data=snap.docs.map(d=>({id:d.id,...d.data()}));
-render();
-},err=>alert("Data Error: "+err.message));
-}catch(e){
-alert("Account Error: "+e.message);
-await auth.signOut();
-}
-});
+"Welcome! Role: "+currentRole.toUpperCase();
 
-async function addEntry(type){
-const p=type==="in"?"in":"out";
-const date=document.getElementById(p+"date").value;
-const desc=document.getElementById(p+"desc").value.trim();
-const qty=Number(document.getElementById(p+"qty").value);
-const rate=Number(document.getElementById(p+"rate").value);
-if(!date||!desc||qty<=0||rate<0){
-alert("সকলো তথ্য সঠিককৈ পূৰণ কৰক");return;
+if(currentRole==="admin"){
+document.getElementById("staffMenu").classList.remove("hidden");
 }
-const balance=data.reduce((s,x)=>s+(x.type==="in"?x.qty:-x.qty),0);
-if(type==="out"&&qty>balance){
-alert("Insufficient stock. Current stock: "+balance);return;
+
+showPage("home");
+listenEntries();
+
+}catch(error){
+message("Login Error: "+error.message);
 }
+}
+
+function showPage(page){
+const pages=["home","inward","outward","ledger","reports","staff"];
+pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+if(page==="staff" && currentRole==="admin") loadStaff();
+}
+
+function logout(){
+if(unsubscribe) unsubscribe();
+auth.signOut().then(()=>{
+currentUser=null;
+currentRole=null;
+farmEntries=[];
+document.getElementById("home").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("staffMenu").classList.add("hidden");
+message("Logged out.");
+});
+}
+
+function listenEntries(){
+if(unsubscribe) unsubscribe();
+unsubscribe=db.collection("farmEntries").onSnapshot(snapshot=>{
+farmEntries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+farmEntries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+render();
+},error=>{
+alert("Database Error: "+error.message);
+});
+}
+
+async function saveEntry(type){
+const prefix=type==="Inward"?"in":"out";
+const item=document.getElementById(prefix+"Item").value.trim();
+const qty=Number(document.getElementById(prefix+"Qty").value);
+const rate=Number(document.getElementById(prefix+"Rate").value);
+const date=document.getElementById(prefix+"Date").value;
+const note=document.getElementById(prefix+"Note").value.trim();
+
+if(!item || !qty || qty<=0 || rate<0 || !date){
+alert("Please enter item, quantity, rate and date.");
+return;
+}
+
+const available=farmEntries
+.filter(e=>e.item.toLowerCase()===item.toLowerCase())
+.reduce((sum,e)=>sum+(e.type==="Inward"?Number(e.qty):-Number(e.qty)),0);
+
+if(type==="Outward" && qty>available){
+alert("Not enough stock. Available: "+available);
+return;
+}
+
 try{
 await db.collection("farmEntries").add({
-type,date,desc,qty,rate,
-createdBy:auth.currentUser.uid,
+type:type,
+item:item,
+qty:qty,
+rate:rate,
+amount:qty*rate,
+date:date,
+note:note,
+createdBy:currentUser.uid,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
 });
-document.getElementById(p+"desc").value="";
-document.getElementById(p+"qty").value="";
-document.getElementById(p+"rate").value="";
-alert("Entry saved successfully");
-showPage("home");
-}catch(e){alert("Save Error: "+e.message);}
-}
 
-async function deleteEntry(id){
-if(currentRole!=="admin"){alert("Admin permission required");return;}
-if(!confirm("Delete this entry?"))return;
-try{await db.collection("farmEntries").doc(id).delete();}
-catch(e){alert("Delete Error: "+e.message);}
+document.getElementById(prefix+"Item").value="";
+document.getElementById(prefix+"Qty").value="";
+document.getElementById(prefix+"Rate").value="";
+document.getElementById(prefix+"Note").value="";
+alert(type+" entry saved successfully.");
+showPage("home");
+}catch(error){
+alert("Save Error: "+error.message);
+}
 }
 
 function render(){
-if(!document.getElementById("balance"))return;
-let tin=data.filter(x=>x.type==="in").reduce((s,x)=>s+x.qty,0);
-let tout=data.filter(x=>x.type==="out").reduce((s,x)=>s+x.qty,0);
-document.getElementById("balance").textContent=tin-tout;
-document.getElementById("entries").textContent=data.length;
-document.getElementById("reportIn").textContent=tin;
-document.getElementById("reportOut").textContent=tout;
-document.getElementById("reportBal").textContent=tin-tout;
-document.getElementById("reportEntries").textContent=data.length;
-document.getElementById("ledgerRows").innerHTML=data.map(x=>
-`<tr><td>${escapeText(x.date)}</td><td>${x.type==="in"?"In":"Out"}</td><td>${escapeText(x.desc)}</td><td>${x.qty}</td><td>₹${(x.qty*x.rate).toFixed(2)}</td><td>${currentRole==="admin"?`<button class="danger" onclick="deleteEntry('${x.id}')">Delete</button>`:"Staff"}</td></tr>`
-).join("");
+const rows=document.getElementById("ledgerRows");
+rows.innerHTML="";
+let inward=0,outward=0,purchase=0,sales=0,balance=0;
+
+farmEntries.forEach(e=>{
+const q=Number(e.qty)||0;
+const amount=Number(e.amount)||0;
+if(e.type==="Inward"){inward+=q;purchase+=amount;balance+=q;}
+else{outward+=q;sales+=amount;balance-=q;}
+
+const tr=document.createElement("tr");
+const values=[e.date||"",e.type||"",e.item||"",q,e.rate||0,"₹"+amount.toFixed(2)];
+values.forEach(v=>{
+const td=document.createElement("td");
+td.textContent=v;
+tr.appendChild(td);
+});
+
+const action=document.createElement("td");
+if(currentRole==="admin"){
+const del=document.createElement("button");
+del.textContent="Delete";
+del.className="danger";
+del.style.padding="7px";
+del.onclick=()=>deleteEntry(e.id);
+action.appendChild(del);
+const edit=document.createElement("button");
+edit.textContent="Edit";
+edit.className="secondary";
+edit.style.padding="7px";
+edit.onclick=()=>editEntry(e);
+action.appendChild(edit);
+}else{
+action.textContent="View only";
+}
+tr.appendChild(action);
+rows.appendChild(tr);
+});
+
+document.getElementById("balance").textContent=balance;
+document.getElementById("entries").textContent=farmEntries.length;
+document.getElementById("totalIn").textContent=inward;
+document.getElementById("totalOut").textContent=outward;
+document.getElementById("purchaseValue").textContent="₹"+purchase.toFixed(2);
+document.getElementById("salesValue").textContent="₹"+sales.toFixed(2);
 }
 
-function escapeText(s){
-return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function deleteEntry(id){
+if(currentRole!=="admin")return;
+if(!confirm("Delete this entry?"))return;
+try{
+await db.collection("farmEntries").doc(id).delete();
+}catch(error){alert(error.message);}
+}
+
+async function editEntry(e){
+if(currentRole!=="admin")return;
+const qty=prompt("New quantity:",e.qty);
+if(qty===null)return;
+const rate=prompt("New rate:",e.rate);
+if(rate===null)return;
+if(Number(qty)<=0 || Number(rate)<0 || !Number.isFinite(Number(qty)) || !Number.isFinite(Number(rate))){
+alert("Invalid quantity or rate.");
+return;
+}
+try{
+await db.collection("farmEntries").doc(e.id).update({
+qty:Number(qty),
+rate:Number(rate),
+amount:Number(qty)*Number(rate)
+});
+alert("Entry updated.");
+}catch(error){alert(error.message);}
+}
+
+async function loadStaff(){
+const body=document.getElementById("staffRows");
+body.innerHTML="";
+try{
+const snapshot=await db.collection("User").get();
+snapshot.forEach(doc=>{
+const tr=document.createElement("tr");
+const uid=document.createElement("td");
+uid.textContent=doc.id;
+const role=document.createElement("td");
+role.textContent=doc.data().role||"Not set";
+tr.append(uid,role);
+body.appendChild(tr);
+});
+}catch(error){
+body.textContent="Unable to load users: "+error.message;
+}
 }
 
 function exportCSV(){
-let rows=[["Date","Type","Item","Quantity","Rate","Amount"],
-...data.map(x=>[x.date,x.type,x.desc,x.qty,x.rate,x.qty*x.rate])];
-let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
-let a=document.createElement("a");
-a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
-a.download="Dibiya-Farm-Ledger.csv";
+if(!farmEntries.length){alert("No entries to export.");return;}
+const data=[["Date","Type","Item","Quantity","Rate","Amount","Details"]];
+farmEntries.forEach(e=>data.push([
+e.date,e.type,e.item,e.qty,e.rate,e.amount,e.note||""
+]));
+const csv=data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="Dibiya-Broiler-Farm-Report.csv";
 a.click();
+URL.revokeObjectURL(url);
 }
 
-async function logout(){
-if(confirm("Logout কৰিব বিচাৰেনে?"))await auth.signOut();
-}
-
-let today=new Date().toISOString().slice(0,10);
-document.getElementById("indate").value=today;
-document.getElementById("outdate").value=today;
+const today=new Date().toISOString().slice(0,10);
+document.getElementById("inDate").value=today;
+document.getElementById("outDate").value=today;
 </script>
 </body>
 </html>
