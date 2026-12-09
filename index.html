@@ -38,7 +38,7 @@ button.danger{background:#c92e2e}
 #home .grid .stat:nth-child(3){background:linear-gradient(135deg,#ff9b16,#ed6500);color:white}
 #home .grid .stat:nth-child(3) strong{color:white}
 #home .grid .stat:nth-child(4){background:linear-gradient(135deg,#9b55f2,#6426c7);color:white}
-#home .grid .stat:nth-child(4) strong{color:white}
+#home .grid .stat .strong{color:white}
 .menu-grid button{min-height:76px;font-size:16px;border-radius:15px;padding:12px 8px}
 .menu-grid button:nth-child(1){background:linear-gradient(135deg,#08b64b,#078039)}
 .menu-grid button:nth-child(2){background:linear-gradient(135deg,#168df0,#075fc9)}
@@ -52,7 +52,7 @@ th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left;white-space:nowra
 th{background:#e7f4e7;color:#175c30}
 .tablewrap{overflow-x:auto;border-radius:10px}
 .small{font-size:13px;color:#637067}
-.hidden{display:none}
+.hidden{display:none!important}
 .tips{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#e4f8d9,#f5ffe9);border:1px solid #c7e8b9;border-radius:17px;padding:12px;margin:14px 0}
 .tips img{width:88px;height:78px;object-fit:cover;border-radius:12px}
 .tips p{margin:5px 0;font-size:14px}
@@ -203,9 +203,13 @@ async function login(){
  }catch(error){message("Login Error: "+error.message)}
 }
 function showPage(page){
- ["home","inward","outward","mortality","ledger","reports","staff"].forEach(p=>document.getElementById(p).classList.add("hidden"));
+ const pages=["home","inward","outward","mortality","ledger","reports","staff"];
+ if(!pages.includes(page))return;
+ pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
  document.getElementById(page).classList.remove("hidden");
  if(page==="staff"&&currentRole==="admin")loadStaff();
+ // Always return to the top of the selected page so the form cannot remain above the screen.
+ window.scrollTo(0,0);
 }
 function logout(){
  if(unsubscribe)unsubscribe();
@@ -214,6 +218,7 @@ function logout(){
   document.getElementById("home").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
   document.getElementById("staffMenu").classList.add("hidden");message("Logged out.");
+  window.scrollTo(0,0);
  });
 }
 function listenEntries(){
@@ -312,7 +317,11 @@ function exportCSV(){
  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="Dibiya-Broiler-Farm-Report.csv";a.click();URL.revokeObjectURL(url);
 }
-const today=new Date().toISOString().slice(0,10);
+function localDateString(){
+ const d=new Date(),year=d.getFullYear(),month=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+ return `${year}-${month}-${day}`;
+}
+const today=localDateString();
 ["inDate","outDate","mortDate"].forEach(id=>document.getElementById(id).value=today);
 </script>
 </body>
