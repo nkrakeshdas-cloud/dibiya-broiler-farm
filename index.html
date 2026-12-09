@@ -9,33 +9,62 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#edf3eb;color:#203020}
-header{background:linear-gradient(120deg,rgba(12,48,30,.82),rgba(25,105,55,.72)),url('https://eit-wagpress-prod.s3.amazonaws.com/media/images/2024-10-Chickens-in-chicken-house.max-1200x700.jpg') center/cover;color:white;text-align:center;padding:28px 10px}
-header h1{margin:0;font-size:25px}
-.contact{background:white;color:#174b2b;margin:14px;padding:14px;border-radius:12px;text-align:center;font-weight:bold}
-main{max-width:750px;margin:auto;padding:12px}
-.card{background:white;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
-h2{font-size:19px;color:#21683b;margin-top:0}
-input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:16px}
-input,select,textarea{border:1px solid #bbb}
-button{border:0;background:#267744;color:white;font-weight:bold;cursor:pointer}
-button.secondary{background:#526b5a}
-button.danger{background:#b83232}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat{background:#eaf6e8;padding:14px;border-radius:10px;text-align:center}
-.stat strong{display:block;font-size:23px;color:#176638}
+:root{--green:#087b35;--dark:#075526;--light:#eff9e9}
+body{margin:0;font-family:Arial,sans-serif;color:#183321;background:#eaf4e7 url('https://eit-wagpress-prod.s3.amazonaws.com/media/images/2024-10-Chickens-in-chicken-house.max-1200x700.jpg') center/cover fixed}
+body:before{content:"";position:fixed;inset:0;background:rgba(238,248,232,.76);z-index:-1}
+header{background:linear-gradient(120deg,rgba(0,83,34,.86),rgba(12,137,54,.72)),url('https://eit-wagpress-prod.s3.amazonaws.com/media/images/2024-10-Chickens-in-chicken-house.max-1200x700.jpg') center/cover;color:#fff;text-align:center;padding:30px 12px 25px}
+header h1{margin:0;font-size:25px;letter-spacing:.3px}
+header p{margin:12px 0 0;font-size:17px}
+.contact{background:#fff;color:#075b2b;margin:14px auto;padding:15px 10px;border-radius:18px;text-align:center;font-weight:bold;max-width:720px;box-shadow:0 5px 18px #0002;font-size:18px;line-height:1.6}
+main{max-width:760px;margin:auto;padding:10px 12px 22px}
+.card{background:rgba(255,255,255,.97);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #0002}
+h2{font-size:21px;color:#126b36;margin:0 0 16px}
+label{display:block;font-weight:600;margin-top:8px;color:#294b35}
+input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;font-size:16px}
+input,select,textarea{border:1px solid #cbd9cd;background:#fff}
+button{border:0;background:linear-gradient(135deg,#08a83e,#087735);color:white;font-weight:bold;cursor:pointer;box-shadow:0 2px 5px #0001}
+button:active{transform:scale(.99)}
+button.secondary{background:#61766a}
+button.danger{background:#c92e2e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:linear-gradient(135deg,#e7f8e4,#d5f1d4);padding:14px 8px;border-radius:16px;text-align:center;font-size:15px;min-width:0}
+.stat strong{display:block;font-size:25px;color:#087a36;margin-top:5px}
+#home>.card:first-child{background:rgba(255,255,255,.97)}
+#home>.card:first-child h2{font-size:24px}
+#home .grid .stat:nth-child(1){background:linear-gradient(135deg,#168df0,#0864d6);color:white}
+#home .grid .stat:nth-child(1) strong{color:white}
+#home .grid .stat:nth-child(2){background:linear-gradient(135deg,#0ac34b,#078537);color:white}
+#home .grid .stat:nth-child(2) strong{color:white}
+#home .grid .stat:nth-child(3){background:linear-gradient(135deg,#ff9b16,#ed6500);color:white}
+#home .grid .stat:nth-child(3) strong{color:white}
+#home .grid .stat:nth-child(4){background:linear-gradient(135deg,#9b55f2,#6426c7);color:white}
+#home .grid .stat:nth-child(4) strong{color:white}
+.menu-grid button{min-height:76px;font-size:16px;border-radius:15px;padding:12px 8px}
+.menu-grid button:nth-child(1){background:linear-gradient(135deg,#08b64b,#078039)}
+.menu-grid button:nth-child(2){background:linear-gradient(135deg,#168df0,#075fc9)}
+.menu-grid button:nth-child(3){background:linear-gradient(135deg,#ef3838,#bd1717)}
+.menu-grid button:nth-child(4){background:linear-gradient(135deg,#8749ed,#5722bb)}
+.menu-grid button:nth-child(5){background:linear-gradient(135deg,#ff9d18,#e76500)}
+.menu-grid button:nth-child(6){background:linear-gradient(135deg,#0aa74a,#087437)}
+.menu-grid button:nth-child(7){background:#61766a}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}
-.tablewrap{overflow-x:auto}
+th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}
+th{background:#e7f4e7;color:#175c30}
+.tablewrap{overflow-x:auto;border-radius:10px}
 .small{font-size:13px;color:#637067}
 .hidden{display:none}
-footer{text-align:center;padding:20px;color:#657568}
+.tips{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#e4f8d9,#f5ffe9);border:1px solid #c7e8b9;border-radius:17px;padding:12px;margin:14px 0}
+.tips img{width:88px;height:78px;object-fit:cover;border-radius:12px}
+.tips p{margin:5px 0;font-size:14px}
+footer{text-align:center;padding:20px 10px;color:#fff;background:linear-gradient(120deg,#05652b,#008a37);font-weight:bold}
+footer span{font-size:12px;font-weight:normal}
+@media(max-width:380px){header h1{font-size:21px}.card{padding:15px}.grid{gap:7px}.stat{font-size:13px}.stat strong{font-size:22px}.menu-grid button{font-size:14px}}
 </style>
 </head>
 <body>
 <header>
 <h1>🐔 DIBIYA BROILER FARM</h1>
-<p>Stock & Ledger Management</p>
+<p>Stock &amp; Ledger Management</p>
 </header>
 <div class="contact">Dibiya Enterprises<br>☎ 7896530701 &nbsp; ☎ 8099874964</div>
 <main>
@@ -43,27 +72,30 @@ footer{text-align:center;padding:20px;color:#657568}
 <h2>🔐 Farm Login</h2>
 <label>Email Address</label><input id="email" type="email" placeholder="Enter email">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="login()">LOGIN</button><p id="loginMessage" class="small"></p>
+<button onclick="login()">➡ LOGIN</button><p id="loginMessage" class="small"></p>
 </section>
 <section id="home" class="hidden">
 <div class="card">
 <h2>Farm Dashboard</h2><p id="welcome"></p>
 <div class="grid">
+<div class="stat">Total Broiler Inward<strong id="totalStock">0</strong></div>
 <div class="stat">Live Broiler Stock<strong id="balance">0</strong></div>
-<div class="stat">Total Entries<strong id="entries">0</strong></div>
+<div class="stat">Mortality<strong id="homeMort">0</strong></div>
+<div class="stat">Sold<strong id="homeSold">0</strong></div>
 </div>
 </div>
 <div class="card">
 <h2>Farm Menu</h2>
-<div class="grid">
-<button onclick="showPage('inward')">📥 Inward Stock</button>
-<button onclick="showPage('outward')">📤 Outward Stock / Sales</button>
+<div class="grid menu-grid">
+<button onclick="showPage('inward')">🛒 Inward Stock</button>
+<button onclick="showPage('outward')">🛒 Outward Stock / Sales</button>
 <button onclick="showPage('mortality')">☠️ Mortality Entry</button>
 <button onclick="showPage('ledger')">📒 Ledger</button>
 <button onclick="showPage('reports')">📊 Reports</button>
 <button id="staffMenu" class="hidden" onclick="showPage('staff')">👥 Staff Management</button>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
+<div class="tips"><div style="font-size:30px">📢</div><div><b>Farm Tips</b><p>Keep drinking water clean and provide balanced feed.</p></div></div>
 </div>
 <section id="inward" class="card hidden">
 <h2>📥 Inward Stock / Purchase</h2>
@@ -123,7 +155,7 @@ footer{text-align:center;padding:20px;color:#657568}
 </section>
 </section>
 </main>
-<footer>Dibiya Broiler Farm<br>Healthy Birds · Healthy Business</footer>
+<footer>Dibiya Broiler Farm<br><span>Healthy Birds · Healthy Business | Powered by Dibiya Enterprises</span></footer>
 <script>
 firebase.initializeApp({
  apiKey:"AIzaSyBJTv_O67FEJRHQgefoLR1K19h1gvvniu8",
@@ -194,7 +226,7 @@ async function saveEntry(type){
  const note=document.getElementById(prefix+"Note").value.trim();
  if(!item||!qty||qty<=0||rate<0||!date){alert("Please enter item, quantity, rate and date.");return}
  const available=farmEntries.filter(e=>(e.item||"").toLowerCase()===item.toLowerCase())
- .reduce((sum,e)=>sum+(e.type==="Inward"?Number(e.qty):-Number(e.qty)),0);
+ .reduce((sum,e)=>sum+(e.type==="Inward"?Number(e.qty):((e.type==="Outward"||e.type==="Mortality")?-Number(e.qty):0)),0);
  if(type==="Outward"&&qty>available){alert("Not enough stock for this item. Available: "+available);return}
  try{
   await db.collection("farmEntries").add({type,item,qty,rate,amount:qty*rate,date,batch,note,createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
@@ -238,6 +270,9 @@ function render(){
  const live=liveBroilerStock();
  document.getElementById("balance").textContent=live;
  document.getElementById("entries").textContent=farmEntries.length;
+ document.getElementById("totalStock").textContent=inward;
+ document.getElementById("homeMort").textContent=mort;
+ document.getElementById("homeSold").textContent=outward;
  document.getElementById("totalIn").textContent=inward;
  document.getElementById("totalOut").textContent=outward;
  document.getElementById("totalMort").textContent=mort;
