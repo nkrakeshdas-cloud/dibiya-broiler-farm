@@ -74,6 +74,7 @@ footer span{font-size:12px;font-weight:normal}
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
 <button onclick="login()">➡ LOGIN</button><p id="loginMessage" class="small"></p>
 </section>
+
 <section id="home" class="hidden">
 <div class="card">
 <h2>Farm Dashboard</h2><p id="welcome"></p>
@@ -97,6 +98,8 @@ footer span{font-size:12px;font-weight:normal}
 </div>
 <div class="tips"><div style="font-size:30px">📢</div><div><b>Farm Tips</b><p>Keep drinking water clean and provide balanced feed.</p></div></div>
 </div>
+</section>
+
 <section id="inward" class="card hidden">
 <h2>📥 Inward Stock / Purchase</h2>
 <label>Item / Stock Name</label><input id="inItem" placeholder="Example: Broiler, Broiler Chicks, Feed">
@@ -108,6 +111,7 @@ footer span{font-size:12px;font-weight:normal}
 <button onclick="saveEntry('Inward')">Save Inward Entry</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
+
 <section id="outward" class="card hidden">
 <h2>📤 Outward Stock / Sales</h2>
 <label>Item / Stock Name</label><input id="outItem" placeholder="Example: Broiler, Broiler Chicks, Feed">
@@ -119,6 +123,7 @@ footer span{font-size:12px;font-weight:normal}
 <button onclick="saveEntry('Outward')">Save Outward Entry</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
+
 <section id="mortality" class="card hidden">
 <h2>☠️ Broiler Mortality Entry</h2>
 <label>Date</label><input id="mortDate" type="date">
@@ -130,11 +135,13 @@ footer span{font-size:12px;font-weight:normal}
 <button onclick="saveMortality()">Save Mortality Entry</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
+
 <section id="ledger" class="card hidden">
 <h2>📒 Stock Ledger</h2><div class="tablewrap">
 <table><thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Batch</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Action</th></tr></thead><tbody id="ledgerRows"></tbody></table>
 </div><button class="secondary" onclick="showPage('home')">Back</button>
 </section>
+
 <section id="reports" class="card hidden">
 <h2>📊 Reports</h2><div class="grid">
 <div class="stat">Total Broiler Inward<strong id="totalIn">0</strong></div>
@@ -147,12 +154,12 @@ footer span{font-size:12px;font-weight:normal}
 <button onclick="exportCSV()">Download CSV Report</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
+
 <section id="staff" class="card hidden">
 <h2>👥 Staff Management</h2><p class="small">Registered Firebase users and their roles.</p>
 <div class="tablewrap"><table><thead><tr><th>User ID</th><th>Role</th></tr></thead><tbody id="staffRows"></tbody></table></div>
 <p class="small">To add a staff member, first create their Email/Password account in Firebase Authentication. Then create a User document using their exact UID and set role to staff.</p>
 <button class="secondary" onclick="showPage('home')">Back</button>
-</section>
 </section>
 </main>
 <footer>Dibiya Broiler Farm<br><span>Healthy Birds · Healthy Business | Powered by Dibiya Enterprises</span></footer>
@@ -269,7 +276,6 @@ function render(){
  });
  const live=liveBroilerStock();
  document.getElementById("balance").textContent=live;
- document.getElementById("entries").textContent=farmEntries.length;
  document.getElementById("totalStock").textContent=inward;
  document.getElementById("homeMort").textContent=mort;
  document.getElementById("homeSold").textContent=outward;
