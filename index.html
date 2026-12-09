@@ -1,19 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dibiya Broiler Farm</title>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#edf3eb;color:#203020}
-header{background:linear-gradient(120deg,#123d2b,#267744);color:white;text-align:center;padding:22px 10px}
+header{background:linear-gradient(120deg,rgba(12,48,30,.82),rgba(25,105,55,.72)),url('https://eit-wagpress-prod.s3.amazonaws.com/media/images/2024-10-Chickens-in-chicken-house.max-1200x700.jpg') center/cover;color:white;text-align:center;padding:28px 10px}
 header h1{margin:0;font-size:25px}
 .contact{background:white;color:#174b2b;margin:14px;padding:14px;border-radius:12px;text-align:center;font-weight:bold}
 main{max-width:750px;margin:auto;padding:12px}
@@ -35,390 +32,247 @@ th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left}
 footer{text-align:center;padding:20px;color:#657568}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>🐔 DIBIYA BROILER FARM</h1>
 <p>Stock & Ledger Management</p>
 </header>
-
-<div class="contact">
-Dibiya Enterprises<br>
-☎ 7896530701 &nbsp; ☎ 8099874964
-</div>
-
+<div class="contact">Dibiya Enterprises<br>☎ 7896530701 &nbsp; ☎ 8099874964</div>
 <main>
-
 <section id="login" class="card">
 <h2>🔐 Farm Login</h2>
-<label>Email Address</label>
-<input id="email" type="email" placeholder="Enter email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Enter password">
-<button onclick="login()">LOGIN</button>
-<p id="loginMessage" class="small"></p>
+<label>Email Address</label><input id="email" type="email" placeholder="Enter email">
+<label>Password</label><input id="password" type="password" placeholder="Enter password">
+<button onclick="login()">LOGIN</button><p id="loginMessage" class="small"></p>
 </section>
-
 <section id="home" class="hidden">
-
 <div class="card">
-<h2>Farm Dashboard</h2>
-<p id="welcome"></p>
+<h2>Farm Dashboard</h2><p id="welcome"></p>
 <div class="grid">
-<div class="stat">Current Stock<strong id="balance">0</strong></div>
+<div class="stat">Live Broiler Stock<strong id="balance">0</strong></div>
 <div class="stat">Total Entries<strong id="entries">0</strong></div>
 </div>
 </div>
-
 <div class="card">
 <h2>Farm Menu</h2>
 <div class="grid">
 <button onclick="showPage('inward')">📥 Inward Stock</button>
-<button onclick="showPage('outward')">📤 Outward Stock</button>
+<button onclick="showPage('outward')">📤 Outward Stock / Sales</button>
+<button onclick="showPage('mortality')">☠️ Mortality Entry</button>
 <button onclick="showPage('ledger')">📒 Ledger</button>
 <button onclick="showPage('reports')">📊 Reports</button>
 <button id="staffMenu" class="hidden" onclick="showPage('staff')">👥 Staff Management</button>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
 </div>
-
 <section id="inward" class="card hidden">
 <h2>📥 Inward Stock / Purchase</h2>
-<label>Item / Stock Name</label>
-<input id="inItem" placeholder="Example: Broiler Chicks, Feed">
-<label>Quantity</label>
-<input id="inQty" type="number" min="0.01" step="any">
-<label>Rate per Unit (₹)</label>
-<input id="inRate" type="number" min="0" step="any">
-<label>Date</label>
-<input id="inDate" type="date">
-<label>Details</label>
-<input id="inNote" placeholder="Supplier / Details">
+<label>Item / Stock Name</label><input id="inItem" placeholder="Example: Broiler, Broiler Chicks, Feed">
+<label>Quantity</label><input id="inQty" type="number" min="0.01" step="any">
+<label>Rate per Unit (₹)</label><input id="inRate" type="number" min="0" step="any">
+<label>Date</label><input id="inDate" type="date">
+<label>Batch / Shed (optional)</label><input id="inBatch" placeholder="Example: Batch 1">
+<label>Details</label><input id="inNote" placeholder="Supplier / Details">
 <button onclick="saveEntry('Inward')">Save Inward Entry</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
-
 <section id="outward" class="card hidden">
 <h2>📤 Outward Stock / Sales</h2>
-<label>Item / Stock Name</label>
-<input id="outItem" placeholder="Example: Broiler Chicks, Feed">
-<label>Quantity</label>
-<input id="outQty" type="number" min="0.01" step="any">
-<label>Rate per Unit (₹)</label>
-<input id="outRate" type="number" min="0" step="any">
-<label>Date</label>
-<input id="outDate" type="date">
-<label>Details</label>
-<input id="outNote" placeholder="Customer / Details">
+<label>Item / Stock Name</label><input id="outItem" placeholder="Example: Broiler, Broiler Chicks, Feed">
+<label>Quantity</label><input id="outQty" type="number" min="0.01" step="any">
+<label>Rate per Unit (₹)</label><input id="outRate" type="number" min="0" step="any">
+<label>Date</label><input id="outDate" type="date">
+<label>Batch / Shed (optional)</label><input id="outBatch" placeholder="Example: Batch 1">
+<label>Details</label><input id="outNote" placeholder="Customer / Details">
 <button onclick="saveEntry('Outward')">Save Outward Entry</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
-
-<section id="ledger" class="card hidden">
-<h2>📒 Stock Ledger</h2>
-<div class="tablewrap">
-<table>
-<thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Action</th></tr></thead>
-<tbody id="ledgerRows"></tbody>
-</table>
-</div>
+<section id="mortality" class="card hidden">
+<h2>☠️ Broiler Mortality Entry</h2>
+<label>Date</label><input id="mortDate" type="date">
+<label>Batch / Shed</label><input id="mortBatch" placeholder="Example: Batch 1">
+<label>Number of Broilers Died</label><input id="mortQty" type="number" min="1" step="1" placeholder="Enter number">
+<label>Cause of Death</label>
+<select id="mortCause"><option value="">Select cause</option><option>Disease</option><option>Weakness</option><option>Heat / Weather</option><option>Accident</option><option>Unknown</option><option>Other</option></select>
+<label>Remarks (optional)</label><textarea id="mortNote" rows="2" placeholder="Additional details"></textarea>
+<button onclick="saveMortality()">Save Mortality Entry</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
-
+<section id="ledger" class="card hidden">
+<h2>📒 Stock Ledger</h2><div class="tablewrap">
+<table><thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Batch</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Action</th></tr></thead><tbody id="ledgerRows"></tbody></table>
+</div><button class="secondary" onclick="showPage('home')">Back</button>
+</section>
 <section id="reports" class="card hidden">
-<h2>📊 Reports</h2>
-<div class="grid">
-<div class="stat">Total Inward<strong id="totalIn">0</strong></div>
-<div class="stat">Total Outward<strong id="totalOut">0</strong></div>
+<h2>📊 Reports</h2><div class="grid">
+<div class="stat">Total Broiler Inward<strong id="totalIn">0</strong></div>
+<div class="stat">Total Broiler Sold<strong id="totalOut">0</strong></div>
+<div class="stat">Total Mortality<strong id="totalMort">0</strong></div>
+<div class="stat">Live Broiler Stock<strong id="reportBalance">0</strong></div>
 <div class="stat">Purchase Value<strong id="purchaseValue">₹0</strong></div>
 <div class="stat">Sales Value<strong id="salesValue">₹0</strong></div>
 </div>
 <button onclick="exportCSV()">Download CSV Report</button>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
-
 <section id="staff" class="card hidden">
-<h2>👥 Staff Management</h2>
-<p class="small">Registered Firebase users and their roles.</p>
-<div class="tablewrap">
-<table>
-<thead><tr><th>User ID</th><th>Role</th></tr></thead>
-<tbody id="staffRows"></tbody>
-</table>
-</div>
+<h2>👥 Staff Management</h2><p class="small">Registered Firebase users and their roles.</p>
+<div class="tablewrap"><table><thead><tr><th>User ID</th><th>Role</th></tr></thead><tbody id="staffRows"></tbody></table></div>
 <p class="small">To add a staff member, first create their Email/Password account in Firebase Authentication. Then create a User document using their exact UID and set role to staff.</p>
 <button class="secondary" onclick="showPage('home')">Back</button>
 </section>
-
 </section>
 </main>
-
-<footer>
-Dibiya Broiler Farm<br>
-Healthy Birds · Healthy Business
-</footer>
-
+<footer>Dibiya Broiler Farm<br>Healthy Birds · Healthy Business</footer>
 <script>
 firebase.initializeApp({
-apiKey:"AIzaSyBJTv_O67FEJRHQgefoLR1K19h1gvvniu8",
-authDomain:"dd-enterprises-52641.firebaseapp.com",
-projectId:"dd-enterprises-52641",
-storageBucket:"dd-enterprises-52641.firebasestorage.app",
-messagingSenderId:"613458448820",
-appId:"1:613458448820:web:4255833ae1d965c8a4a2e1"
+ apiKey:"AIzaSyBJTv_O67FEJRHQgefoLR1K19h1gvvniu8",
+ authDomain:"dd-enterprises-52641.firebaseapp.com",
+ projectId:"dd-enterprises-52641",
+ storageBucket:"dd-enterprises-52641.firebasestorage.app",
+ messagingSenderId:"613458448820",
+ appId:"1:613458448820:web:4255833ae1d965c8a4a2e1"
 });
-
-const auth=firebase.auth();
-const db=firebase.firestore();
-
-let currentUser=null;
-let currentRole=null;
-let farmEntries=[];
-let unsubscribe=null;
-
-function message(text){
-document.getElementById("loginMessage").textContent=text;
+const auth=firebase.auth(),db=firebase.firestore();
+let currentUser=null,currentRole=null,farmEntries=[],unsubscribe=null;
+function message(t){document.getElementById("loginMessage").textContent=t}
+function isBroiler(item){return /broiler|chick/i.test(String(item||""))}
+function liveBroilerStock(){
+ return farmEntries.reduce((n,e)=>{
+  if(!isBroiler(e.item))return n;
+  const q=Number(e.qty)||0;
+  if(e.type==="Inward")return n+q;
+  if(e.type==="Outward"||e.type==="Mortality")return n-q;
+  return n;
+ },0);
 }
-
 async function login(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-if(!email || !password){
-message("Enter email and password.");
-return;
+ const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+ if(!email||!password){message("Enter email and password.");return}
+ message("Logging in...");
+ try{
+  const result=await auth.signInWithEmailAndPassword(email,password);currentUser=result.user;
+  const userDoc=await db.collection("User").doc(currentUser.uid).get();
+  if(!userDoc.exists){await auth.signOut();currentUser=null;message("User document not found. Check the User collection and UID.");return}
+  currentRole=userDoc.data().role;
+  if(currentRole!=="admin"&&currentRole!=="staff"){await auth.signOut();currentUser=null;message("Role not valid. Set role as admin or staff.");return}
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  document.getElementById("welcome").textContent="Welcome! Role: "+currentRole.toUpperCase();
+  if(currentRole==="admin")document.getElementById("staffMenu").classList.remove("hidden");
+  showPage("home");listenEntries();
+ }catch(error){message("Login Error: "+error.message)}
 }
-message("Logging in...");
-try{
-const result=await auth.signInWithEmailAndPassword(email,password);
-currentUser=result.user;
-
-const userDoc=await db.collection("User").doc(currentUser.uid).get();
-
-if(!userDoc.exists){
-await auth.signOut();
-currentUser=null;
-message("User document not found. Check the User collection and UID.");
-return;
-}
-
-currentRole=userDoc.data().role;
-
-if(currentRole!=="admin" && currentRole!=="staff"){
-await auth.signOut();
-currentUser=null;
-message("Role not valid. Set role as admin or staff.");
-return;
-}
-
-document.getElementById("login").classList.add("hidden");
-document.getElementById("home").classList.remove("hidden");
-document.getElementById("welcome").textContent=
-"Welcome! Role: "+currentRole.toUpperCase();
-
-if(currentRole==="admin"){
-document.getElementById("staffMenu").classList.remove("hidden");
-}
-
-showPage("home");
-listenEntries();
-
-}catch(error){
-message("Login Error: "+error.message);
-}
-}
-
 function showPage(page){
-const pages=["home","inward","outward","ledger","reports","staff"];
-pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
-document.getElementById(page).classList.remove("hidden");
-if(page==="staff" && currentRole==="admin") loadStaff();
+ ["home","inward","outward","mortality","ledger","reports","staff"].forEach(p=>document.getElementById(p).classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ if(page==="staff"&&currentRole==="admin")loadStaff();
 }
-
 function logout(){
-if(unsubscribe) unsubscribe();
-auth.signOut().then(()=>{
-currentUser=null;
-currentRole=null;
-farmEntries=[];
-document.getElementById("home").classList.add("hidden");
-document.getElementById("login").classList.remove("hidden");
-document.getElementById("staffMenu").classList.add("hidden");
-message("Logged out.");
-});
+ if(unsubscribe)unsubscribe();
+ auth.signOut().then(()=>{
+  currentUser=null;currentRole=null;farmEntries=[];
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("staffMenu").classList.add("hidden");message("Logged out.");
+ });
 }
-
 function listenEntries(){
-if(unsubscribe) unsubscribe();
-unsubscribe=db.collection("farmEntries").onSnapshot(snapshot=>{
-farmEntries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
-farmEntries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-render();
-},error=>{
-alert("Database Error: "+error.message);
-});
+ if(unsubscribe)unsubscribe();
+ unsubscribe=db.collection("farmEntries").onSnapshot(snapshot=>{
+  farmEntries=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+  farmEntries.sort((a,b)=>(b.date||"").localeCompare(a.date||""));render();
+ },error=>alert("Database Error: "+error.message));
 }
-
 async function saveEntry(type){
-const prefix=type==="Inward"?"in":"out";
-const item=document.getElementById(prefix+"Item").value.trim();
-const qty=Number(document.getElementById(prefix+"Qty").value);
-const rate=Number(document.getElementById(prefix+"Rate").value);
-const date=document.getElementById(prefix+"Date").value;
-const note=document.getElementById(prefix+"Note").value.trim();
-
-if(!item || !qty || qty<=0 || rate<0 || !date){
-alert("Please enter item, quantity, rate and date.");
-return;
+ const prefix=type==="Inward"?"in":"out";
+ const item=document.getElementById(prefix+"Item").value.trim();
+ const qty=Number(document.getElementById(prefix+"Qty").value);
+ const rate=Number(document.getElementById(prefix+"Rate").value);
+ const date=document.getElementById(prefix+"Date").value;
+ const batch=document.getElementById(prefix+"Batch").value.trim();
+ const note=document.getElementById(prefix+"Note").value.trim();
+ if(!item||!qty||qty<=0||rate<0||!date){alert("Please enter item, quantity, rate and date.");return}
+ const available=farmEntries.filter(e=>(e.item||"").toLowerCase()===item.toLowerCase())
+ .reduce((sum,e)=>sum+(e.type==="Inward"?Number(e.qty):-Number(e.qty)),0);
+ if(type==="Outward"&&qty>available){alert("Not enough stock for this item. Available: "+available);return}
+ try{
+  await db.collection("farmEntries").add({type,item,qty,rate,amount:qty*rate,date,batch,note,createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  ["Item","Qty","Rate","Batch","Note"].forEach(x=>document.getElementById(prefix+x).value="");
+  alert(type+" entry saved successfully.");showPage("home");
+ }catch(error){alert("Save Error: "+error.message)}
 }
-
-const available=farmEntries
-.filter(e=>e.item.toLowerCase()===item.toLowerCase())
-.reduce((sum,e)=>sum+(e.type==="Inward"?Number(e.qty):-Number(e.qty)),0);
-
-if(type==="Outward" && qty>available){
-alert("Not enough stock. Available: "+available);
-return;
+async function saveMortality(){
+ const date=document.getElementById("mortDate").value;
+ const batch=document.getElementById("mortBatch").value.trim();
+ const qty=Number(document.getElementById("mortQty").value);
+ const cause=document.getElementById("mortCause").value;
+ const note=document.getElementById("mortNote").value.trim();
+ if(!date||!batch||!Number.isInteger(qty)||qty<=0||!cause){alert("Please enter date, batch, valid quantity and cause.");return}
+ const available=farmEntries.filter(e=>isBroiler(e.item)&&(!e.batch||e.batch.toLowerCase()===batch.toLowerCase()))
+ .reduce((n,e)=>n+(e.type==="Inward"?Number(e.qty):((e.type==="Outward"||e.type==="Mortality")?-Number(e.qty):0)),0);
+ if(qty>available){alert("Not enough Broiler stock in this batch. Available: "+available);return}
+ try{
+  await db.collection("farmEntries").add({type:"Mortality",item:"Broiler",qty,rate:0,amount:0,date,batch,cause,note,createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById("mortQty").value="";document.getElementById("mortNote").value="";
+  alert("Mortality entry saved. Broiler stock reduced automatically.");showPage("home");
+ }catch(error){alert("Save Error: "+error.message)}
 }
-
-try{
-await db.collection("farmEntries").add({
-type:type,
-item:item,
-qty:qty,
-rate:rate,
-amount:qty*rate,
-date:date,
-note:note,
-createdBy:currentUser.uid,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
-
-document.getElementById(prefix+"Item").value="";
-document.getElementById(prefix+"Qty").value="";
-document.getElementById(prefix+"Rate").value="";
-document.getElementById(prefix+"Note").value="";
-alert(type+" entry saved successfully.");
-showPage("home");
-}catch(error){
-alert("Save Error: "+error.message);
-}
-}
-
 function render(){
-const rows=document.getElementById("ledgerRows");
-rows.innerHTML="";
-let inward=0,outward=0,purchase=0,sales=0,balance=0;
-
-farmEntries.forEach(e=>{
-const q=Number(e.qty)||0;
-const amount=Number(e.amount)||0;
-if(e.type==="Inward"){inward+=q;purchase+=amount;balance+=q;}
-else{outward+=q;sales+=amount;balance-=q;}
-
-const tr=document.createElement("tr");
-const values=[e.date||"",e.type||"",e.item||"",q,e.rate||0,"₹"+amount.toFixed(2)];
-values.forEach(v=>{
-const td=document.createElement("td");
-td.textContent=v;
-tr.appendChild(td);
-});
-
-const action=document.createElement("td");
-if(currentRole==="admin"){
-const del=document.createElement("button");
-del.textContent="Delete";
-del.className="danger";
-del.style.padding="7px";
-del.onclick=()=>deleteEntry(e.id);
-action.appendChild(del);
-const edit=document.createElement("button");
-edit.textContent="Edit";
-edit.className="secondary";
-edit.style.padding="7px";
-edit.onclick=()=>editEntry(e);
-action.appendChild(edit);
-}else{
-action.textContent="View only";
+ const rows=document.getElementById("ledgerRows");rows.innerHTML="";
+ let inward=0,outward=0,mort=0,purchase=0,sales=0;
+ farmEntries.forEach(e=>{
+  const q=Number(e.qty)||0,amount=Number(e.amount)||0;
+  if(e.type==="Inward"){if(isBroiler(e.item))inward+=q;purchase+=amount}
+  if(e.type==="Outward"){if(isBroiler(e.item))outward+=q;sales+=amount}
+  if(e.type==="Mortality")mort+=q;
+  const tr=document.createElement("tr");
+  [e.date||"",e.type||"",e.item||"",e.batch||"",q,e.rate||0,"₹"+amount.toFixed(2)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+  const action=document.createElement("td");
+  if(currentRole==="admin"){
+   const del=document.createElement("button");del.textContent="Delete";del.className="danger";del.style.padding="7px";del.onclick=()=>deleteEntry(e.id);action.appendChild(del);
+   const edit=document.createElement("button");edit.textContent="Edit";edit.className="secondary";edit.style.padding="7px";edit.onclick=()=>editEntry(e);action.appendChild(edit);
+  }else action.textContent="View only";
+  tr.appendChild(action);rows.appendChild(tr);
+ });
+ const live=liveBroilerStock();
+ document.getElementById("balance").textContent=live;
+ document.getElementById("entries").textContent=farmEntries.length;
+ document.getElementById("totalIn").textContent=inward;
+ document.getElementById("totalOut").textContent=outward;
+ document.getElementById("totalMort").textContent=mort;
+ document.getElementById("reportBalance").textContent=live;
+ document.getElementById("purchaseValue").textContent="₹"+purchase.toFixed(2);
+ document.getElementById("salesValue").textContent="₹"+sales.toFixed(2);
 }
-tr.appendChild(action);
-rows.appendChild(tr);
-});
-
-document.getElementById("balance").textContent=balance;
-document.getElementById("entries").textContent=farmEntries.length;
-document.getElementById("totalIn").textContent=inward;
-document.getElementById("totalOut").textContent=outward;
-document.getElementById("purchaseValue").textContent="₹"+purchase.toFixed(2);
-document.getElementById("salesValue").textContent="₹"+sales.toFixed(2);
-}
-
 async function deleteEntry(id){
-if(currentRole!=="admin")return;
-if(!confirm("Delete this entry?"))return;
-try{
-await db.collection("farmEntries").doc(id).delete();
-}catch(error){alert(error.message);}
+ if(currentRole!=="admin")return;if(!confirm("Delete this entry?"))return;
+ try{await db.collection("farmEntries").doc(id).delete()}catch(error){alert(error.message)}
 }
-
 async function editEntry(e){
-if(currentRole!=="admin")return;
-const qty=prompt("New quantity:",e.qty);
-if(qty===null)return;
-const rate=prompt("New rate:",e.rate);
-if(rate===null)return;
-if(Number(qty)<=0 || Number(rate)<0 || !Number.isFinite(Number(qty)) || !Number.isFinite(Number(rate))){
-alert("Invalid quantity or rate.");
-return;
+ if(currentRole!=="admin")return;
+ const qty=prompt("New quantity:",e.qty);if(qty===null)return;
+ const rate=prompt("New rate:",e.rate||0);if(rate===null)return;
+ if(Number(qty)<=0||Number(rate)<0||!Number.isFinite(Number(qty))||!Number.isFinite(Number(rate))){alert("Invalid quantity or rate.");return}
+ try{await db.collection("farmEntries").doc(e.id).update({qty:Number(qty),rate:Number(rate),amount:Number(qty)*Number(rate)});alert("Entry updated.")}catch(error){alert(error.message)}
 }
-try{
-await db.collection("farmEntries").doc(e.id).update({
-qty:Number(qty),
-rate:Number(rate),
-amount:Number(qty)*Number(rate)
-});
-alert("Entry updated.");
-}catch(error){alert(error.message);}
-}
-
 async function loadStaff(){
-const body=document.getElementById("staffRows");
-body.innerHTML="";
-try{
-const snapshot=await db.collection("User").get();
-snapshot.forEach(doc=>{
-const tr=document.createElement("tr");
-const uid=document.createElement("td");
-uid.textContent=doc.id;
-const role=document.createElement("td");
-role.textContent=doc.data().role||"Not set";
-tr.append(uid,role);
-body.appendChild(tr);
-});
-}catch(error){
-body.textContent="Unable to load users: "+error.message;
+ const body=document.getElementById("staffRows");body.innerHTML="";
+ try{const snapshot=await db.collection("User").get();snapshot.forEach(doc=>{
+  const tr=document.createElement("tr"),uid=document.createElement("td"),role=document.createElement("td");
+  uid.textContent=doc.id;role.textContent=doc.data().role||"Not set";tr.append(uid,role);body.appendChild(tr);
+ })}catch(error){body.textContent="Unable to load users: "+error.message}
 }
-}
-
 function exportCSV(){
-if(!farmEntries.length){alert("No entries to export.");return;}
-const data=[["Date","Type","Item","Quantity","Rate","Amount","Details"]];
-farmEntries.forEach(e=>data.push([
-e.date,e.type,e.item,e.qty,e.rate,e.amount,e.note||""
-]));
-const csv=data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
-const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
-const url=URL.createObjectURL(blob);
-const a=document.createElement("a");
-a.href=url;
-a.download="Dibiya-Broiler-Farm-Report.csv";
-a.click();
-URL.revokeObjectURL(url);
+ if(!farmEntries.length){alert("No entries to export.");return}
+ const data=[["Date","Type","Item","Batch","Quantity","Rate","Amount","Cause","Details"]];
+ farmEntries.forEach(e=>data.push([e.date,e.type,e.item,e.batch||"",e.qty,e.rate,e.amount,e.cause||"",e.note||""]));
+ const csv=data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="Dibiya-Broiler-Farm-Report.csv";a.click();URL.revokeObjectURL(url);
 }
-
 const today=new Date().toISOString().slice(0,10);
-document.getElementById("inDate").value=today;
-document.getElementById("outDate").value=today;
+["inDate","outDate","mortDate"].forEach(id=>document.getElementById(id).value=today);
 </script>
 </body>
 </html>
